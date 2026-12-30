@@ -65,13 +65,15 @@ struct LightRings: View {
     let size: CGFloat
     /// How far the outermost ring reaches beyond the control at full brightness.
     let reach: CGFloat
+    /// Replaces the lamps' own colors.
+    var color: Color?
 
     var body: some View {
         let strength = lights.map(\.strength).max() ?? 0
         ZStack {
             ForEach(1..<4) { ring in
                 Circle()
-                    .fill(lights.fill)
+                    .fill(color.map { AnyShapeStyle($0) } ?? AnyShapeStyle(lights.fill))
                     .frame(width: size, height: size)
                     .scaleEffect(1 + 2 * reach * strength * CGFloat(ring) / 3 / size)
                     .opacity(strength > 0 ? 0.17 : 0)
@@ -83,7 +85,7 @@ struct LightRings: View {
     }
 }
 
-/// Shows the light of one or more lamps, and switches them on and off.
+/// Switches one or more lamps on and off. Its rings show how bright they are.
 struct PowerOrb: View {
     let name: String
     let lights: [Light]
@@ -115,7 +117,7 @@ struct PowerOrb: View {
             }
         }
         .buttonStyle(PressedScale())
-        .background { LightRings(lights: lights, size: size, reach: reach) }
+        .background { LightRings(lights: lights, size: size, reach: reach, color: .blue) }
         .animation(.easeInOut(duration: 0.25), value: lights)
         .sensoryFeedback(.impact, trigger: isOn)
         .accessibilityLabel("\(name), power")
@@ -126,11 +128,11 @@ struct PowerOrb: View {
     private var face: some View {
         Image(systemName: "power")
             .font(.system(size: size * 0.32, weight: .semibold))
-            .foregroundStyle(isOn ? AnyShapeStyle(.black.opacity(0.65)) : AnyShapeStyle(.secondary))
+            .foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
             .frame(width: size, height: size)
-            .background { Circle().fill(lights.fill).opacity(isOn ? 1 : 0) }
+            .background { Circle().fill(.blue).opacity(isOn ? 1 : 0) }
             .background(Color(.tertiarySystemBackground), in: .circle)
-            .overlay { Circle().strokeBorder(.white.opacity(isOn ? 0.5 : 0.15)) }
+            .overlay { Circle().strokeBorder(.white.opacity(isOn ? 0 : 0.15)) }
             .shadow(color: .black.opacity(0.1), radius: 8, y: 2)
             .contentShape(.circle)
     }

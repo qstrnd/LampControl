@@ -54,7 +54,7 @@ struct RoomScreen: View {
         .toolbar {
             if !room.reachable.isEmpty {
                 Toggle("Power", systemImage: "power", isOn: Binding(get: { room.isOn }, set: room.setPower))
-                    .tint(.primary)
+                    .tint(.blue)
                     .sensoryFeedback(.impact, trigger: room.isOn)
             }
         }
