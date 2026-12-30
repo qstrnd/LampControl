@@ -1,0 +1,56 @@
+import Foundation
+import TuyaLAN
+
+/// A set of colors for the lamps of a room. Presets are shared by all rooms and leave brightness alone.
+struct Preset: Codable, Equatable, Identifiable, Sendable {
+    struct Tint: Codable, Equatable, Sendable {
+        /// Degrees, 0...360.
+        var hue: Int
+        /// 0...1000.
+        var saturation: Int
+
+        init(hue: Int, saturation: Int) {
+            self.hue = hue
+            self.saturation = saturation
+        }
+
+        init(_ color: LampColor) {
+            self.init(hue: color.hue, saturation: color.saturation)
+        }
+    }
+
+    var id = UUID().uuidString
+    var name: String
+    /// One per lamp. A room with more lamps repeats them.
+    var tints: [Tint]
+
+    func tint(at index: Int) -> Tint { tints[index % tints.count] }
+
+    /// Whether lamps with these tints show the preset, in any order: swapping colors keeps it.
+    func matches(_ shown: [Tint]) -> Bool {
+        guard !shown.isEmpty else { return false }
+        return Self.sorted(shown) == Self.sorted(shown.indices.map(tint))
+    }
+
+    private static func sorted(_ tints: [Tint]) -> [Tint] {
+        tints
+            // White has no hue, and 360° is 0°.
+            .map { Tint(hue: $0.saturation == 0 ? 0 : $0.hue % 360, saturation: $0.saturation) }
+            .sorted { ($0.hue, $0.saturation) < ($1.hue, $1.saturation) }
+    }
+
+    /// What a new installation starts with.
+    static let starters = [
+        Preset(id: "white", name: "White", tints: [Tint(hue: 0, saturation: 0)]),
+        Preset(id: "orange-pink", name: "Orange & Pink", tints: [Tint(hue: 25, saturation: 950), Tint(hue: 330, saturation: 750)]),
+        Preset(id: "candle", name: "Candle", tints: [Tint(hue: 28, saturation: 800), Tint(hue: 12, saturation: 950)]),
+        Preset(id: "lagoon", name: "Lagoon", tints: [Tint(hue: 180, saturation: 850), Tint(hue: 245, saturation: 800)]),
+        Preset(id: "berry", name: "Berry", tints: [Tint(hue: 350, saturation: 900), Tint(hue: 275, saturation: 800)]),
+    ]
+
+    /// A random color for every lamp, spread so that they go together but clearly differ.
+    static func surprise(count: Int) -> [Tint] {
+        let start = Int.random(in: 0..<360), step = [35, 60, 150].randomElement()!
+        return (0..<count).map { Tint(hue: (start + $0 * step) % 360, saturation: .random(in: 700...1000)) }
+    }
+}

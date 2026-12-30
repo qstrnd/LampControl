@@ -2,7 +2,7 @@
 
 iOS app that controls Tuya floor lamps directly over the LAN (protocol 3.5, no cloud, no dependencies).
 
-- `LampControl/`: the SwiftUI app. The list of lamps is in the user defaults, their local keys
+- `LampControl/`: the SwiftUI app. Lamps are controlled by room; color presets are shared by all rooms. The list of lamps is in the user defaults, their local keys
   only in the Keychain.
 - `TuyaLAN/`: Swift package with the LAN protocol, tested against TinyTuya's output.
 - `tools/`: Python scripts. `import_code.py` shows the QR code that adds all lamps to the app;

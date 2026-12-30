@@ -7,7 +7,7 @@ struct LampControlApp: App {
 
     var body: some Scene {
         WindowGroup {
-            LampListScreen(home: home)
+            HomeScreen(home: home)
         }
     }
 }

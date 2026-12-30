@@ -35,18 +35,13 @@ public actor LampClient {
         try await serialized { try await $0.apply([DP.power: .bool(isOn)]) }
     }
 
-    /// Sets the color and switches the lamp to color mode.
+    /// Sets the color, in color mode, and turns the lamp on: it ignores new colors while it is off.
     @discardableResult
     public func setColor(_ color: LampColor) async throws -> LampState {
-        try await serialized { try await $0.applyColor(color) }
-    }
-
-    /// Changes the brightness and keeps the hue; see `LampState.color(withBrightness:)`.
-    @discardableResult
-    public func setBrightness(_ brightness: Int) async throws -> LampState {
-        try await serialized { client in
-            let state = try await client.refresh()
-            return try await client.applyColor(state.color(withBrightness: brightness))
+        try await serialized {
+            try await $0.apply([
+                DP.power: .bool(true), DP.mode: .string(LampMode.color.rawValue), DP.color: .string(color.dataPoint),
+            ])
         }
     }
 
@@ -62,10 +57,6 @@ public actor LampClient {
         let reply = try await request(command: Command.query, payload: Message.query)
         points = try Message.dataPoints(from: reply.body)
         return try currentState()
-    }
-
-    private func applyColor(_ color: LampColor) async throws -> LampState {
-        try await apply([DP.mode: .string(LampMode.color.rawValue), DP.color: .string(color.dataPoint)])
     }
 
     private func apply(_ changes: DataPoints) async throws -> LampState {

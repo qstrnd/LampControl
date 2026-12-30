@@ -4,7 +4,7 @@ import TuyaLAN
 @testable import LampControl
 
 /// A network of fake lamps by address. Keys are compared through the `accepts` closure's texts.
-private actor FakeNetwork: LampFinding {
+actor FakeNetwork: LampFinding {
     private var lamps: [String: (key: String, lamp: FakeLamp)] = [:]
     private(set) var searches: [Set<String>] = []
     private var error: TuyaError?
@@ -32,7 +32,7 @@ private actor FakeNetwork: LampFinding {
 }
 
 /// Finds its fake lamp on every call, as a real client connects to whatever is at the address.
-private struct FakeClient: LampControlling {
+struct FakeClient: LampControlling {
     let host: String
     let network: FakeNetwork
 
@@ -156,7 +156,7 @@ struct LampHomeTests {
         for (name, room) in [("B", "Living Room"), ("X", ""), ("C 10", "Bedroom"), ("C 2", "Bedroom")] {
             try home.update(SavedLamp(name: name, room: room), newKey: Self.leftKey)
         }
-        #expect(home.rooms.map(\.name) == ["Bedroom", "Living Room", ""])
+        #expect(home.rooms.map(\.name) == ["Bedroom", "Living Room", "Other"])
         #expect(home.rooms[0].entries.map(\.lamp.name) == ["C 2", "C 10"])
     }
 }

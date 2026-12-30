@@ -58,7 +58,9 @@ private struct LampControls: View {
                 }
                 LampHeader(state: state) { model.setPower(!state.isOn) }
                 Group {
-                    ColorWheel(color: state.shownColor) { model.setHue($0, saturation: $1) }
+                    ColorWheel(handles: [.init(tint: .init(state.shownColor), name: "Color")]) {
+                        model.setHue($1.hue, saturation: $1.saturation)
+                    }
                         .frame(maxWidth: 300)
                     BrightnessSlider(brightness: state.brightness, onChange: model.setBrightness)
                 }
@@ -118,18 +120,21 @@ private struct LampHeader: View {
     }
 }
 
-private struct BrightnessSlider: View {
+struct BrightnessSlider: View {
     let brightness: Int
+    var showsTitle = true
     let onChange: (Int) -> Void
 
     var body: some View {
         VStack(spacing: 8) {
-            HStack {
-                Text("Brightness").font(.headline)
-                Spacer()
-                Text(brightness.asPercent).monospacedDigit().foregroundStyle(.secondary)
+            if showsTitle {
+                HStack {
+                    Text("Brightness").font(.headline)
+                    Spacer()
+                    Text(brightness.asPercent).monospacedDigit().foregroundStyle(.secondary)
+                }
+                .accessibilityHidden(true)
             }
-            .accessibilityHidden(true)
             Slider(
                 value: Binding(get: { Double(brightness) }, set: { onChange(Int($0.rounded())) }),
                 in: Double(LampClient.minimumBrightness)...1000

@@ -89,18 +89,22 @@ final class LampModel {
         setColor(state.color(withBrightness: brightness))
     }
 
+    /// Changes everything at once, and turns the lamp on.
+    func show(hue: Int, saturation: Int, brightness: Int) {
+        setColor(LampColor(hue: hue, saturation: saturation, value: max(brightness, LampClient.minimumBrightness)))
+    }
+
     /// Changes hue and saturation and keeps the brightness.
     func setHue(_ hue: Int, saturation: Int) {
         guard let state else { return }
-        setColor(LampColor(
-            hue: hue, saturation: saturation, value: max(state.brightness, LampClient.minimumBrightness)))
+        show(hue: hue, saturation: saturation, brightness: state.brightness)
     }
 
+    /// Also turns the lamp on, as it ignores colors while it is off.
     private func setColor(_ color: LampColor) {
-        guard color != state?.color || state?.mode != .color else { return }
-        state?.color = color
-        state?.mode = .color
-        enqueue { $0.color = color }
+        guard state != nil else { return }
+        state = LampState(isOn: true, mode: .color, color: color)
+        enqueue { $0 = Change(isOn: true, color: color) }
     }
 
     private func enqueue(_ update: (inout Change) -> Void) {
@@ -120,8 +124,9 @@ final class LampModel {
             pending = nil
             do {
                 var result: LampState?
-                if let isOn = change.isOn { result = try await lamp.setPower(isOn) }
+                // The color comes first and turns the lamp on by itself, so it never flashes the old color.
                 if let color = change.color { result = try await lamp.setColor(color) }
+                if let isOn = change.isOn, isOn != result?.isOn { result = try await lamp.setPower(isOn) }
                 guard let result else { continue }
                 confirmed = result
                 error = nil

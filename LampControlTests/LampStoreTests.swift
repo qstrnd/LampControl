@@ -53,6 +53,15 @@ final class LampStoreTests {
         #expect(store.loadLamps() == [lamp])
     }
 
+    @Test func savesPresets() {
+        #expect(store.loadPresets() == Preset.starters)
+        let presets = [Preset(name: "Mine", tints: [Preset.Tint(hue: 10, saturation: 900)])]
+        store.savePresets(presets)
+        #expect(store.loadPresets() == presets)
+        store.savePresets([])
+        #expect(store.loadPresets().isEmpty)  // deleted starters stay deleted
+    }
+
     @Test func startsEmpty() {
         #expect(store.loadLamps().isEmpty)
     }

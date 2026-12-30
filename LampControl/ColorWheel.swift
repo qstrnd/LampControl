@@ -1,10 +1,19 @@
 import SwiftUI
 import TuyaLAN
 
-/// Hue around the circle, saturation from the white center outwards.
+/// Hue around the circle, saturation from the white center outwards. One handle for each lamp.
 struct ColorWheel: View {
-    let color: LampColor
-    let onChange: (_ hue: Int, _ saturation: Int) -> Void
+    struct Handle: Equatable {
+        var tint: Preset.Tint
+        /// For VoiceOver.
+        var name: String
+        var initial = ""
+    }
+
+    let handles: [Handle]
+    let onChange: (_ index: Int, Preset.Tint) -> Void
+    /// The handle being dragged.
+    @State private var dragged: Int?
 
     private static let hues = stride(from: 0.0, through: 1.0, by: 1.0 / 12).map {
         Color(hue: $0, saturation: 1, brightness: 1)
@@ -21,55 +30,81 @@ struct ColorWheel: View {
                         colors: [.white, .white.opacity(0)], center: .center, startRadius: 0, endRadius: radius))
                 }
                 .overlay {
-                    Circle()
-                        .fill(Color(color))
-                        .stroke(.white, lineWidth: 3)
-                        .shadow(radius: 3)
-                        .frame(width: Self.thumbSize, height: Self.thumbSize)
-                        .offset(thumbOffset(radius: radius))
+                    ForEach(handles.indices, id: \.self) { index in
+                        thumb(handles[index]).offset(Self.offset(of: handles[index].tint, radius: radius))
+                    }
                 }
                 .contentShape(.circle)
-                .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
-                    let (hue, saturation) = Self.selection(at: drag.location, radius: radius)
-                    onChange(hue, saturation)
-                })
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { drag in
+                        let index = dragged ?? Self.nearest(to: drag.startLocation, of: handles.map(\.tint), radius: radius)
+                        guard let index, handles.indices.contains(index) else { return }
+                        dragged = index
+                        onChange(index, Self.selection(at: drag.location, radius: radius))
+                    }
+                    .onEnded { _ in dragged = nil })
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityRepresentation {
             VStack {
-                Slider(value: binding(\.hue) { ($0, color.saturation) }, in: 0...360, step: 10) { Text("Hue") }
-                Slider(value: binding(\.saturation) { (color.hue, $0) }, in: 0...1000, step: 50) { Text("Saturation") }
+                ForEach(handles.indices, id: \.self) { index in
+                    Slider(value: binding(index, \.hue), in: 0...360, step: 10) {
+                        Text("\(handles[index].name), hue")
+                    }
+                    Slider(value: binding(index, \.saturation), in: 0...1000, step: 50) {
+                        Text("\(handles[index].name), saturation")
+                    }
+                }
             }
         }
     }
 
+    private func thumb(_ handle: Handle) -> some View {
+        Circle()
+            .fill(Color(handle.tint))
+            .stroke(.white, lineWidth: 3)
+            .shadow(radius: 3)
+            .overlay { Text(handle.initial).font(.footnote.bold()).foregroundStyle(.black.opacity(0.75)) }
+            .frame(width: Self.thumbSize, height: Self.thumbSize)
+    }
+
+    /// The handle to drag from `point`; of two at the same place, the one on top.
+    static func nearest(to point: CGPoint, of tints: [Preset.Tint], radius: CGFloat) -> Int? {
+        let distances = tints.map { tint in
+            let offset = offset(of: tint, radius: radius)
+            return hypot(point.x - radius - offset.width, point.y - radius - offset.height)
+        }
+        return distances.indices.reversed().min { distances[$0] < distances[$1] }
+    }
+
     /// Positions outside the wheel count as its edge.
-    static func selection(at point: CGPoint, radius: CGFloat) -> (hue: Int, saturation: Int) {
+    static func selection(at point: CGPoint, radius: CGFloat) -> Preset.Tint {
         let x = point.x - radius, y = point.y - radius
         let degrees = atan2(y, x) * 180 / .pi
         let hue = Int((degrees < 0 ? degrees + 360 : degrees).rounded())
-        return (hue, Int((min(hypot(x, y) / radius, 1) * 1000).rounded()))
+        return Preset.Tint(hue: hue, saturation: Int((min(hypot(x, y) / radius, 1) * 1000).rounded()))
     }
 
-    private func thumbOffset(radius: CGFloat) -> CGSize {
-        let angle = CGFloat(color.hue) * .pi / 180
-        let distance = radius * CGFloat(color.saturation) / 1000
+    private static func offset(of tint: Preset.Tint, radius: CGFloat) -> CGSize {
+        let angle = CGFloat(tint.hue) * .pi / 180
+        let distance = radius * CGFloat(tint.saturation) / 1000
         return CGSize(width: cos(angle) * distance, height: sin(angle) * distance)
     }
 
-    private func binding(
-        _ value: KeyPath<LampColor, Int>, _ selection: @escaping (Int) -> (Int, Int)
-    ) -> Binding<Double> {
-        Binding(get: { Double(color[keyPath: value]) }, set: { newValue in
-            let (hue, saturation) = selection(Int(newValue))
-            onChange(hue, saturation)
+    private func binding(_ index: Int, _ part: WritableKeyPath<Preset.Tint, Int>) -> Binding<Double> {
+        Binding(get: { Double(handles[index].tint[keyPath: part]) }, set: { newValue in
+            var tint = handles[index].tint
+            tint[keyPath: part] = Int(newValue)
+            onChange(index, tint)
         })
     }
 }
 
 extension Color {
-    /// The lamp's hue and saturation at full brightness, as the light itself would look.
-    init(_ color: LampColor) {
-        self.init(hue: Double(color.hue) / 360, saturation: Double(color.saturation) / 1000, brightness: 1)
+    /// Full brightness, as the light itself would look.
+    init(_ tint: Preset.Tint) {
+        self.init(hue: Double(tint.hue) / 360, saturation: Double(tint.saturation) / 1000, brightness: 1)
     }
+
+    init(_ color: LampColor) { self.init(Preset.Tint(color)) }
 }

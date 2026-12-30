@@ -18,7 +18,7 @@ struct KeychainKeys: KeyStoring {
     func deleteKey(for id: String) throws { try item(id).delete() }
 }
 
-/// Keeps the list of lamps in the user defaults, and their keys only in the key store.
+/// Keeps the lamps and presets in the user defaults, and the lamps' keys only in the key store.
 struct LampStore {
     /// Nil keeps the list only as long as the app runs.
     var defaults: UserDefaults? = .standard
@@ -27,6 +27,7 @@ struct LampStore {
     var legacyKey = KeychainItem(service: "dev.lampcontrol.LampControl", account: "local-key")
 
     private static let lampsKey = "lamps"
+    private static let presetsKey = "presets"
 
     func loadLamps() -> [SavedLamp] {
         if let data = defaults?.data(forKey: Self.lampsKey) {
@@ -37,6 +38,16 @@ struct LampStore {
 
     func saveLamps(_ lamps: [SavedLamp]) {
         defaults?.set(try? JSONEncoder().encode(lamps), forKey: Self.lampsKey)
+    }
+
+    func loadPresets() -> [Preset] {
+        guard let data = defaults?.data(forKey: Self.presetsKey),
+              let presets = try? JSONDecoder().decode([Preset].self, from: data) else { return Preset.starters }
+        return presets.filter { !$0.tints.isEmpty }
+    }
+
+    func savePresets(_ presets: [Preset]) {
+        defaults?.set(try? JSONEncoder().encode(presets), forKey: Self.presetsKey)
     }
 
     private func migrateLegacyLamp() -> SavedLamp? {

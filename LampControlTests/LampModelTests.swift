@@ -6,6 +6,7 @@ import TuyaLAN
 actor FakeLamp: LampControlling {
     private(set) var state = LampState(isOn: true, mode: .color, color: LampColor(hue: 6, saturation: 839, value: 300))
     private(set) var colors: [LampColor] = []
+    private(set) var powers: [Bool] = []
     private(set) var disconnects = 0
     private var error: TuyaError?
     private var isHeld = false
@@ -34,6 +35,7 @@ actor FakeLamp: LampControlling {
         return answer
     }
     func setPower(_ isOn: Bool) async throws -> LampState {
+        powers.append(isOn)
         try await respond()
         state.isOn = isOn
         return state
@@ -41,8 +43,7 @@ actor FakeLamp: LampControlling {
     func setColor(_ color: LampColor) async throws -> LampState {
         colors.append(color)
         try await respond()
-        state.color = color
-        state.mode = .color
+        state = LampState(isOn: true, mode: .color, color: color)
         return state
     }
     func disconnect() { disconnects += 1 }
@@ -91,6 +92,17 @@ struct LampModelTests {
         await model.suspend()
         #expect(await lamp.state.brightness == 500)
         #expect(await lamp.state.isOn == false)
+    }
+
+    @Test func aColorTurnsTheLampOnInOneCommand() async {
+        await lamp.change { $0.isOn = false }
+        await model.refresh()
+        model.show(hue: 25, saturation: 950, brightness: 400)
+        #expect(model.state?.isOn == true)
+        await model.suspend()
+        #expect(await lamp.colors == [LampColor(hue: 25, saturation: 950, value: 400)])
+        #expect(await lamp.powers.isEmpty)
+        #expect(await lamp.state.isOn)
     }
 
     @Test func outdatedStatusDoesNotUndoAChange() async {
@@ -150,8 +162,15 @@ struct ColorWheelTests {
         (CGPoint(x: 100, y: 100), 0, 0), (CGPoint(x: 900, y: 100), 0, 1000),
     ])
     func selection(point: CGPoint, hue: Int, saturation: Int) {
-        let result = ColorWheel.selection(at: point, radius: 100)
-        #expect(result.hue == hue)
-        #expect(result.saturation == saturation)
+        #expect(ColorWheel.selection(at: point, radius: 100) == Preset.Tint(hue: hue, saturation: saturation))
+    }
+
+    @Test func dragsTheNearestHandle() {
+        let tints = [Preset.Tint(hue: 0, saturation: 1000), Preset.Tint(hue: 180, saturation: 1000)]
+        #expect(ColorWheel.nearest(to: CGPoint(x: 160, y: 90), of: tints, radius: 100) == 0)
+        #expect(ColorWheel.nearest(to: CGPoint(x: 40, y: 110), of: tints, radius: 100) == 1)
+        let white = Preset.Tint(hue: 0, saturation: 0)
+        #expect(ColorWheel.nearest(to: CGPoint(x: 100, y: 100), of: [white, white], radius: 100) == 1)
+        #expect(ColorWheel.nearest(to: .zero, of: [], radius: 100) == nil)
     }
 }

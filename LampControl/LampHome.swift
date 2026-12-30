@@ -40,13 +40,9 @@ final class LampHome {
         }
     }
 
-    struct Room: Identifiable {
-        let name: String
-        let entries: [Entry]
-        var id: String { name }
-    }
-
     private(set) var entries: [Entry] = []
+    /// Shared by all rooms.
+    private(set) var presets: [Preset] = []
     private(set) var isSearching = false
     /// Why the last search could not run, for example without local network access.
     private(set) var searchError: TuyaError?
@@ -66,18 +62,59 @@ final class LampHome {
         self.finder = finder
         self.makeClient = makeClient
         entries = store.loadLamps().map(Entry.init)
+        presets = store.loadPresets()
         entries.forEach(connect)
     }
 
     /// Sorted by name; lamps without a room come last.
-    var rooms: [Room] {
+    var rooms: [LampRoom] {
         Dictionary(grouping: entries, by: \.lamp.room)
             .map { name, entries in
-                Room(name: name, entries: entries.sorted {
+                LampRoom(name: name, entries: entries.sorted {
                     $0.lamp.name.localizedStandardCompare($1.lamp.name) == .orderedAscending
                 })
             }
-            .sorted { $1.name.isEmpty || !$0.name.isEmpty && $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .sorted { $1.id.isEmpty || !$0.id.isEmpty && $0.id.localizedStandardCompare($1.id) == .orderedAscending }
+    }
+
+    // MARK: - Rooms
+
+    func turnAllOff() {
+        rooms.forEach { $0.setPower(false) }
+    }
+
+    /// Turns this room on and all others off.
+    func turnOnOnly(_ room: LampRoom) {
+        rooms.forEach { $0.setPower($0.id == room.id) }
+    }
+
+    // MARK: - Presets
+
+    func addPreset(named name: String, from room: LampRoom) {
+        guard !room.tints.isEmpty else { return }
+        presets.append(Preset(name: name, tints: room.tints))
+        store.savePresets(presets)
+    }
+
+    func rename(_ preset: Preset, to name: String) {
+        change(preset) { $0.name = name }
+    }
+
+    /// Replaces the preset's colors with the ones the room shows.
+    func update(_ preset: Preset, from room: LampRoom) {
+        guard !room.tints.isEmpty else { return }
+        change(preset) { $0.tints = room.tints }
+    }
+
+    func delete(_ preset: Preset) {
+        presets.removeAll { $0.id == preset.id }
+        store.savePresets(presets)
+    }
+
+    private func change(_ preset: Preset, _ update: (inout Preset) -> Void) {
+        guard let index = presets.firstIndex(where: { $0.id == preset.id }) else { return }
+        update(&presets[index])
+        store.savePresets(presets)
     }
 
     // MARK: - Running

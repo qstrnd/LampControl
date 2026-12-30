@@ -26,5 +26,9 @@ H is 0-360, S is 0-1000, V is 0-1000. Full red is `000003e803e8`.
 
 Brightness is V: keep H and S and change V. V = 10 (1%) was accepted; lower values were not tested.
 
+### Changes while the lamp is off
+A new color is ignored while the lamp is off. DP 20 `true`, DP 21 and DP 24 in one command work: the lamp
+turns on in the new color.
+
 ## Limits of these tests
 "Read back" means the lamp reported the new value. How it looked was not measured.
