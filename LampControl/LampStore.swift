@@ -9,7 +9,7 @@ protocol KeyStoring: Sendable {
 }
 
 struct KeychainKeys: KeyStoring {
-    var service = "dev.lampcontrol.LampControl"
+    var service = "com.qstrnd.LampControl"
 
     private func item(_ id: String) -> KeychainItem { KeychainItem(service: service, account: "lamp-\(id)") }
 
@@ -24,7 +24,7 @@ struct LampStore {
     var defaults: UserDefaults? = .standard
     var keys: any KeyStoring = KeychainKeys()
     /// The single lamp that earlier versions stored.
-    var legacyKey = KeychainItem(service: "dev.lampcontrol.LampControl", account: "local-key")
+    var legacyKey = KeychainItem(service: "com.qstrnd.LampControl", account: "local-key")
 
     private static let lampsKey = "lamps"
     private static let presetsKey = "presets"

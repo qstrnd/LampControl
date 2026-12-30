@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BUNDLE_ID = "dev.lampcontrol.LampControl"
+BUNDLE_ID = "com.qstrnd.LampControl"
 
 
 def import_code():
