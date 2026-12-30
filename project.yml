@@ -24,7 +24,16 @@ targets:
     info:
       path: LampControl/Info.plist  # written by xcodegen
       properties:
+        CFBundleDisplayName: Lamp
+        CFBundleName: Lamp  # shown on the Shortcuts button in the settings
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false  # only CryptoKit, which is part of iOS
+        LSRequiresIPhoneOS: true
+        NSCameraUsageDescription: Scans the import code that contains your lamps' keys.
+        NSLocalNetworkUsageDescription: Connects directly to your lamp over Wi-Fi to control it.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Other names of the app that Siri understands.
         INAlternativeAppNames:
           - INAlternativeAppName: Lamps
@@ -33,12 +42,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.qstrnd.LampControl
         TARGETED_DEVICE_FAMILY: "1"
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Lamp
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Connects directly to your lamp over Wi-Fi to control it.
-        INFOPLIST_KEY_NSCameraUsageDescription: Scans the import code that contains your lamps' keys.
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon  # LampControl/AppIcon.icon, opens in Icon Composer
   LampControlTests:
     type: bundle.unit-test
