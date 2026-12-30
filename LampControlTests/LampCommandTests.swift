@@ -27,10 +27,10 @@ struct LampCommandTests {
     // MARK: - Commands
 
     @Test func changesSeveralRoomsAndLeavesOthersAlone() async throws {
-        let missing = try await home.perform([RoomStep(roomID: "Living Room", isOn: true, presetID: "sunset", brightness: 200)])
+        let missing = try await home.perform([RoomStep(roomID: "Living Room", isOn: true, presetID: "candle", brightness: 200)])
         #expect(missing.isEmpty)
-        #expect(try await lamp("10.0.0.1").color == LampColor(hue: 25, saturation: 950, value: 200))
-        #expect(try await lamp("10.0.0.2").color == LampColor(hue: 330, saturation: 750, value: 200))
+        #expect(try await lamp("10.0.0.1").color == LampColor(hue: 28, saturation: 800, value: 200))
+        #expect(try await lamp("10.0.0.2").color == LampColor(hue: 12, saturation: 950, value: 200))
         #expect(try await lamp("10.0.0.3").color == LampColor(hue: 6, saturation: 839, value: 300))
 
         try await home.perform([
@@ -48,8 +48,8 @@ struct LampCommandTests {
     }
 
     @Test func aDeletedPresetKeepsTheColors() async throws {
-        home.update(LampCommand(name: "Movie", steps: [RoomStep(roomID: "Bedroom", isOn: true, presetID: "sunset", brightness: 500)]))
-        home.delete(try #require(home.presets.first { $0.id == "sunset" }))
+        home.update(LampCommand(name: "Movie", steps: [RoomStep(roomID: "Bedroom", isOn: true, presetID: "candle", brightness: 500)]))
+        home.delete(try #require(home.presets.first { $0.id == "candle" }))
         let steps = try #require(home.commands.first).steps
         #expect(steps == [RoomStep(roomID: "Bedroom", isOn: true, brightness: 500)])
         try await home.perform(steps)

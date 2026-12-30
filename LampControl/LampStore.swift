@@ -29,6 +29,7 @@ struct LampStore {
     private static let lampsKey = "lamps"
     private static let presetsKey = "presets"
     private static let eveningAddedKey = "eveningPresetAdded"
+    private static let startersUpdatedKey = "startersUpdated"
     private static let roomsKey = "rooms"
     private static let commandsKey = "commands"
     private static let lastOnKey = "lastOn"
@@ -51,23 +52,32 @@ struct LampStore {
     func loadPresets() -> [Preset] {
         guard let data = defaults?.data(forKey: Self.presetsKey),
               let presets = try? JSONDecoder().decode([Preset].self, from: data) else { return Preset.starters }
-        return addEvening(to: presets.filter { !$0.tints.isEmpty })
+        return updateStarters(in: presets.filter { !$0.tints.isEmpty })
     }
 
-    /// Earlier versions had no "Evening", and called "Daylight" "White". Done only once, so that it can be deleted.
-    private func addEvening(to saved: [Preset]) -> [Preset] {
-        guard let defaults, !defaults.bool(forKey: Self.eveningAddedKey) else { return saved }
+    /// Brings the presets an earlier version started with up to date. Done only once, so that they can be deleted.
+    private func updateStarters(in saved: [Preset]) -> [Preset] {
+        guard let defaults, !defaults.bool(forKey: Self.startersUpdatedKey) else { return saved }
         var presets = saved
-        let white = presets.firstIndex { $0.id == "white" }
-        if let white, presets[white].name == "White" { presets[white].name = "Daylight" }
-        presets.insert(.evening, at: white.map { $0 + 1 } ?? 0)
+        if !defaults.bool(forKey: Self.eveningAddedKey) {
+            // The first version had no "Evening", and called "Daylight" "White".
+            let white = presets.firstIndex { $0.id == "white" }
+            if let white, presets[white].name == "White" { presets[white].name = "Daylight" }
+            presets.insert(.evening, at: white.map { $0 + 1 } ?? 0)
+        }
+        // Presets that were changed or that a command uses stay.
+        let used = Set(loadCommands().flatMap(\.steps).compactMap(\.presetID))
+        presets.removeAll { Preset.formerStarters.contains($0) && !used.contains($0.id) }
+        let new = Preset.starters.filter { ["lavender", "citrus", "neon", "ember"].contains($0.id) }
+        let starters = Set((Preset.starters + Preset.formerStarters).map(\.id))
+        presets.insert(contentsOf: new, at: presets.lastIndex { starters.contains($0.id) }.map { $0 + 1 } ?? 0)
         savePresets(presets)
         return presets
     }
 
     func savePresets(_ presets: [Preset]) {
         defaults?.set(try? JSONEncoder().encode(presets), forKey: Self.presetsKey)
-        defaults?.set(true, forKey: Self.eveningAddedKey)
+        defaults?.set(true, forKey: Self.startersUpdatedKey)
     }
 
     /// How often each preset was used, by room.

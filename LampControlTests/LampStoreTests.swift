@@ -93,30 +93,30 @@ final class LampStoreTests {
         await home.refresh()
         let bedroom = try #require(home.rooms.first), study = try #require(home.rooms.last)
         let usual = home.presets
-        let berry = try #require(usual.first { $0.id == "berry" }), candle = try #require(usual.first { $0.id == "candle" })
+        let neon = try #require(usual.first { $0.id == "neon" }), candle = try #require(usual.first { $0.id == "candle" })
 
-        home.apply(berry, in: bedroom)
-        home.apply(berry, in: bedroom)  // shown already, so not counted
+        home.apply(neon, in: bedroom)
+        home.apply(neon, in: bedroom)  // shown already, so not counted
         home.apply(candle, in: bedroom)
-        try await home.perform([RoomStep(roomID: bedroom.id, isOn: true, presetID: "berry")])  // as Siri does; also sorts
+        try await home.perform([RoomStep(roomID: bedroom.id, isOn: true, presetID: "neon")])  // as Siri does; also sorts
         home.apply(candle, in: bedroom)
-        #expect(home.presets(for: bedroom).prefix(2) == [berry, candle])
-        home.apply(berry, in: bedroom)
+        #expect(home.presets(for: bedroom).prefix(2) == [neon, candle])
+        home.apply(neon, in: bedroom)
         home.apply(candle, in: bedroom)
-        home.apply(berry, in: bedroom)
+        home.apply(neon, in: bedroom)
         home.apply(candle, in: bedroom)
-        #expect(home.presets(for: bedroom).prefix(2) == [berry, candle])  // doesn't move while in use
+        #expect(home.presets(for: bedroom).prefix(2) == [neon, candle])  // doesn't move while in use
         await home.suspend()
-        #expect(home.presets(for: bedroom).prefix(2) == [candle, berry])  // both 4 times: usual order
+        #expect(home.presets(for: bedroom).prefix(2) == [candle, neon])  // both 4 times: usual order
         #expect(home.presets(for: study) == usual)
 
         let next = launch()
-        #expect(next.sortsPresets && next.presets(for: bedroom).prefix(2) == [candle, berry])
+        #expect(next.sortsPresets && next.presets(for: bedroom).prefix(2) == [candle, neon])
         next.sortsPresets = false
         #expect(next.presets(for: bedroom) == usual)
         #expect(!launch().sortsPresets)
         next.sortsPresets = true
-        next.delete(berry)
+        next.delete(neon)
         #expect(launch().presets(for: bedroom).first == candle)
     }
 
@@ -129,14 +129,35 @@ final class LampStoreTests {
         #expect(store.loadPresets().isEmpty)  // deleted starters stay deleted
     }
 
-    @Test func addsTheEveningPresetOnceToThoseOfEarlierVersions() throws {
+    @Test func updatesThePresetsOfTheFirstVersionOnce() throws {
         let defaults = try #require(store.defaults)
         let mine = Preset(name: "Mine", tints: [Preset.Tint(hue: 10, saturation: 900)])
         let old = [mine, Preset(id: "white", name: "White", tints: [Preset.Tint(hue: 0, saturation: 0)])]
         defaults.set(try JSONEncoder().encode(old), forKey: "presets")
-        #expect(store.loadPresets().map(\.name) == ["Mine", "Daylight", "Evening"])
+        #expect(store.loadPresets().map(\.name) == ["Mine", "Daylight", "Evening", "Lavender", "Citrus", "Neon", "Ember"])
         store.savePresets([mine])
         #expect(store.loadPresets() == [mine])
+    }
+
+    @Test func replacesTheStartersOfEarlierVersionsOnce() throws {
+        let defaults = try #require(store.defaults)
+        let mine = Preset(name: "Mine", tints: [Preset.Tint(hue: 10, saturation: 900)])
+        func save(_ presets: [Preset]) throws {
+            defaults.set(try JSONEncoder().encode(presets), forKey: "presets")
+            defaults.set(true, forKey: "eveningPresetAdded")
+            defaults.removeObject(forKey: "startersUpdated")
+        }
+        let kept = Array(Preset.starters.prefix(3)), former = Preset.formerStarters
+        try save(kept + former + [mine])
+        #expect(store.loadPresets() == Preset.starters + [mine])
+        #expect(store.loadPresets() == Preset.starters + [mine])
+
+        // Changed presets, those of commands and earlier deletions are respected.
+        var changed = former[0]
+        changed.name = "Ours"
+        store.saveCommands([LampCommand(name: "Movie", steps: [RoomStep(roomID: "A", isOn: true, presetID: "berry")])])
+        try save([kept[0], changed, former[1], former[2]])
+        #expect(store.loadPresets().map(\.name) == ["Daylight", "Ours", "Berry", "Lavender", "Citrus", "Neon", "Ember"])
     }
 
     @Test func savesRoomsAndCommands() {

@@ -34,7 +34,7 @@ struct PresetEntity: AppEntity {
 }
 
 /// A room together with a preset. Siri's phrases can contain only one name, so that
-/// "Set Living Room to Sunset" is possible only if both are one.
+/// "Set Living Room to Candle" is possible only if both are one.
 struct RoomPresetEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Room and Preset"
     static let defaultQuery = RoomPresetQuery()

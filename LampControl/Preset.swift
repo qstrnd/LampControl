@@ -45,12 +45,20 @@ struct Preset: Codable, Equatable, Identifiable, Sendable {
     /// Like a warm light bulb.
     static let evening = Preset(id: "evening", name: "Evening", tints: [Tint(hue: 34, saturation: 650)])
 
-    /// What a new installation starts with.
+    /// What a new installation starts with. With the button to save colors, they fill two rows on an iPhone.
     static let starters = [
         Preset(id: "white", name: "Daylight", tints: [Tint(hue: 0, saturation: 0)]),
         evening,
-        Preset(id: "sunset", name: "Sunset", tints: [Tint(hue: 25, saturation: 950), Tint(hue: 330, saturation: 750)]),
         Preset(id: "candle", name: "Candle", tints: [Tint(hue: 28, saturation: 800), Tint(hue: 12, saturation: 950)]),
+        Preset(id: "lavender", name: "Lavender", tints: [Tint(hue: 265, saturation: 450), Tint(hue: 300, saturation: 400)]),
+        Preset(id: "citrus", name: "Citrus", tints: [Tint(hue: 50, saturation: 950), Tint(hue: 90, saturation: 850)]),
+        Preset(id: "neon", name: "Neon", tints: [Tint(hue: 320, saturation: 950), Tint(hue: 190, saturation: 1000)]),
+        Preset(id: "ember", name: "Ember", tints: [Tint(hue: 8, saturation: 1000), Tint(hue: 40, saturation: 900)]),
+    ]
+
+    /// What earlier versions started with and this one doesn't.
+    static let formerStarters = [
+        Preset(id: "sunset", name: "Sunset", tints: [Tint(hue: 25, saturation: 950), Tint(hue: 330, saturation: 750)]),
         Preset(id: "lagoon", name: "Lagoon", tints: [Tint(hue: 180, saturation: 850), Tint(hue: 245, saturation: 800)]),
         Preset(id: "berry", name: "Berry", tints: [Tint(hue: 350, saturation: 900), Tint(hue: 275, saturation: 800)]),
     ]

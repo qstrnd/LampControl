@@ -25,7 +25,7 @@ is not on screen. **Most Used First** in the settings turns this off.
 Siri must be set to English. Phrases contain the app's name, "Lamp Control" (also "Lamp" or "Lamps"):
 
 - "Turn on Living Room with Lamp Control", "Turn off Living Room with Lamp Control", "Only Living Room with Lamp Control"
-- "Set Living Room to Sunset with Lamp Control", with every preset
+- "Set Living Room to Candle with Lamp Control", with every preset
 - "Dim Living Room with Lamp Control" (Siri asks for the percentage), "Turn everything off with Lamp Control"
 - "Toggle the lights with Lamp Control" turns everything off or, if nothing is on, the lamps back on that were on last,
   like the button at the bottom of the home screen
