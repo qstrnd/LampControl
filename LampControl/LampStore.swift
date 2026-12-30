@@ -33,6 +33,8 @@ struct LampStore {
     private static let commandsKey = "commands"
     private static let lastOnKey = "lastOn"
     private static let statesKey = "lastStates"
+    private static let presetUsesKey = "presetUses"
+    private static let sortsPresetsKey = "sortsPresetsByUse"
     private static let keysRenewedKey = "keysReadableWhileLocked"
 
     func loadLamps() -> [SavedLamp] {
@@ -67,6 +69,13 @@ struct LampStore {
         defaults?.set(try? JSONEncoder().encode(presets), forKey: Self.presetsKey)
         defaults?.set(true, forKey: Self.eveningAddedKey)
     }
+
+    /// How often each preset was used, by room.
+    func loadPresetUses() -> PresetUses { load(PresetUses.self, Self.presetUsesKey) ?? [:] }
+    func savePresetUses(_ uses: PresetUses) { save(uses, Self.presetUsesKey) }
+
+    func loadSortsPresets() -> Bool { defaults?.object(forKey: Self.sortsPresetsKey) as? Bool ?? true }
+    func saveSortsPresets(_ sorts: Bool) { defaults?.set(sorts, forKey: Self.sortsPresetsKey) }
 
     func loadRooms() -> [SavedRoom] { load([SavedRoom].self, Self.roomsKey) ?? [] }
     func saveRooms(_ rooms: [SavedRoom]) { save(rooms, Self.roomsKey) }

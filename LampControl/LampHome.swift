@@ -45,6 +45,13 @@ final class LampHome {
     private(set) var entries: [Entry] = []
     /// Shared by all rooms.
     private(set) var presets: [Preset] = []
+    /// Whether every room shows the presets used most in it first.
+    var sortsPresets = true {
+        didSet {
+            store.saveSortsPresets(sortsPresets)
+            sortedUses = presetUses
+        }
+    }
     /// In the user's order, including rooms without lamps.
     private(set) var savedRooms: [SavedRoom] = []
     private(set) var commands: [LampCommand] = []
@@ -64,6 +71,10 @@ final class LampHome {
     @ObservationIgnored private var isInUse = false
     @ObservationIgnored private var runningCommands = 0
     @ObservationIgnored private var runningRefreshes = 0
+    @ObservationIgnored private var presetUses: PresetUses = [:]
+    /// What the presets are sorted by. Follows `presetUses` only while the app is not on screen, so that
+    /// no preset moves away from under a finger.
+    private var sortedUses: PresetUses = [:]
     /// The lamps that were on when any was last on. `toggleAll` turns these on again.
     private var lastOn: Set<SavedLamp.ID> = []
 
@@ -78,6 +89,9 @@ final class LampHome {
         let states = store.loadStates()
         entries = store.loadLamps().map { Entry(lamp: $0, lastState: states[$0.id]) }
         presets = store.loadPresets()
+        presetUses = store.loadPresetUses()
+        sortedUses = presetUses
+        sortsPresets = store.loadSortsPresets()
         savedRooms = store.loadRooms()
         commands = store.loadCommands()
         lastOn = store.loadLastOn()
@@ -120,6 +134,8 @@ final class LampHome {
     func delete(_ room: SavedRoom) {
         savedRooms.removeAll { $0.id == room.id }
         for entry in entries where entry.lamp.room == room.id { entry.lamp.room = "" }
+        presetUses[room.id] = nil
+        store.savePresetUses(presetUses)
         for index in commands.indices { commands[index].steps.removeAll { $0.roomID == room.id } }
         store.saveCommands(commands)
         save()
@@ -187,7 +203,9 @@ final class LampHome {
         let targets = steps.compactMap { step in rooms.first { $0.id == step.roomID }.map { (step: step, room: $0) } }
         return try await perform(in: targets.map(\.room)) {
             for (step, room) in targets {
-                room.perform(step, preset: presets.first { $0.id == step.presetID })
+                let preset = presets.first { $0.id == step.presetID }
+                if step.isOn, let preset { countUse(of: preset, in: room) }
+                room.perform(step, preset: preset)
             }
             return targets.flatMap(\.room.entries)
         }
@@ -320,6 +338,26 @@ final class LampHome {
 
     // MARK: - Presets
 
+    /// In the order to show them in this room. Those used equally often keep their usual order.
+    func presets(for room: LampRoom) -> [Preset] {
+        guard sortsPresets, let uses = sortedUses[room.id] else { return presets }
+        return presets.enumerated().sorted {
+            let first = uses[$0.element.id] ?? 0, second = uses[$1.element.id] ?? 0
+            return first == second ? $0.offset < $1.offset : first > second
+        }.map(\.element)
+    }
+
+    func apply(_ preset: Preset, in room: LampRoom) {
+        countUse(of: preset, in: room)
+        room.apply(preset)
+    }
+
+    private func countUse(of preset: Preset, in room: LampRoom) {
+        guard !room.reachable.isEmpty, !room.isShowing(preset) else { return }
+        presetUses[room.id, default: [:]][preset.id, default: 0] += 1
+        store.savePresetUses(presetUses)
+    }
+
     func addPreset(named name: String, from room: LampRoom) {
         guard !room.tints.isEmpty else { return }
         presets.append(Preset(name: name, tints: room.tints))
@@ -339,6 +377,8 @@ final class LampHome {
     func delete(_ preset: Preset) {
         presets.removeAll { $0.id == preset.id }
         store.savePresets(presets)
+        for room in presetUses.keys { presetUses[room]?[preset.id] = nil }
+        store.savePresetUses(presetUses)
         for command in commands.indices {
             for step in commands[command].steps.indices where commands[command].steps[step].presetID == preset.id {
                 commands[command].steps[step].presetID = nil
@@ -392,6 +432,7 @@ final class LampHome {
     }
 
     private func disconnect() async {
+        sortedUses = presetUses
         for entry in entries { await entry.model.suspend() }
         saveStates()
     }

@@ -163,7 +163,7 @@ private struct RoomCard: View {
                 BrightnessBar(brightness: room.brightness, lights: room.lights, onChange: room.setBrightness)
                 ScrollView(.horizontal) {
                     HStack(spacing: 6) {
-                        ForEach(home.presets) { PresetBubble(preset: $0, room: room) }
+                        ForEach(home.presets(for: room)) { PresetBubble(home: home, preset: $0, room: room) }
                     }
                 }
                 .scrollIndicators(.hidden)

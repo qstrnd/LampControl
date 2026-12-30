@@ -120,8 +120,8 @@ struct RoomScreen: View {
 
     private var presets: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: bubbleWidth), alignment: .top)], spacing: 16) {
-            ForEach(home.presets) { preset in
-                PresetBubble(preset: preset, room: room)
+            ForEach(home.presets(for: room)) { preset in
+                PresetBubble(home: home, preset: preset, room: room)
                     .contentShape(.contextMenuPreview, .rect(cornerRadius: 20))
                     .contextMenu {
                         Button("Rename", systemImage: "pencil") { ask(.rename(preset), suggestion: preset.name) }

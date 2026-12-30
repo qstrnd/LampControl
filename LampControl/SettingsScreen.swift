@@ -1,9 +1,9 @@
 import AppIntents
 import SwiftUI
 
-/// Rooms and Siri commands.
+/// Rooms, presets and Siri commands.
 struct SettingsScreen: View {
-    let home: LampHome
+    @Bindable var home: LampHome
     @State private var editing: Editing?
     @Environment(\.dismiss) private var dismiss
 
@@ -32,6 +32,13 @@ struct SettingsScreen: View {
                     Text("Rooms")
                 } footer: {
                     Text("Touch and hold a room to move it. Rooms without lamps are not shown on the home screen.")
+                }
+                Section {
+                    Toggle("Most Used First", isOn: $home.sortsPresets)
+                } header: {
+                    Text("Presets")
+                } footer: {
+                    Text("Every room starts with the presets you use most in it. The order changes only after you leave the app.")
                 }
                 Section {
                     ForEach(home.commands) { command in

@@ -80,6 +80,46 @@ final class LampStoreTests {
         #expect(room.reachable.isEmpty && !second.isOn)
     }
 
+    @Test func sortsPresetsByUseInEachRoom() async throws {
+        let network = FakeNetwork()
+        func launch() -> LampHome {
+            LampHome(store: store, finder: network) { host, _ in FakeClient(host: host, network: network) }
+        }
+        let home = launch()
+        for (host, room) in [("10.0.0.1", "Bedroom"), ("10.0.0.2", "Study")] {
+            await network.place(key: key, at: host)
+            try home.update(SavedLamp(name: "Lamp", room: room, host: host), newKey: key)
+        }
+        await home.refresh()
+        let bedroom = try #require(home.rooms.first), study = try #require(home.rooms.last)
+        let usual = home.presets
+        let berry = try #require(usual.first { $0.id == "berry" }), candle = try #require(usual.first { $0.id == "candle" })
+
+        home.apply(berry, in: bedroom)
+        home.apply(berry, in: bedroom)  // shown already, so not counted
+        home.apply(candle, in: bedroom)
+        try await home.perform([RoomStep(roomID: bedroom.id, isOn: true, presetID: "berry")])  // as Siri does; also sorts
+        home.apply(candle, in: bedroom)
+        #expect(home.presets(for: bedroom).prefix(2) == [berry, candle])
+        home.apply(berry, in: bedroom)
+        home.apply(candle, in: bedroom)
+        home.apply(berry, in: bedroom)
+        home.apply(candle, in: bedroom)
+        #expect(home.presets(for: bedroom).prefix(2) == [berry, candle])  // doesn't move while in use
+        await home.suspend()
+        #expect(home.presets(for: bedroom).prefix(2) == [candle, berry])  // both 4 times: usual order
+        #expect(home.presets(for: study) == usual)
+
+        let next = launch()
+        #expect(next.sortsPresets && next.presets(for: bedroom).prefix(2) == [candle, berry])
+        next.sortsPresets = false
+        #expect(next.presets(for: bedroom) == usual)
+        #expect(!launch().sortsPresets)
+        next.sortsPresets = true
+        next.delete(berry)
+        #expect(launch().presets(for: bedroom).first == candle)
+    }
+
     @Test func savesPresets() {
         #expect(store.loadPresets() == Preset.starters)
         let presets = [Preset(name: "Mine", tints: [Preset.Tint(hue: 10, saturation: 900)])]

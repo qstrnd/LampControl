@@ -17,6 +17,9 @@ iOS app that controls Tuya floor lamps directly over the LAN (protocol 3.5, no c
 Lamps start in the room named in Smart Life ("Bedroom | Lamp Left"). Under **Settings** (the gear), rooms can be
 added, renamed, reordered and deleted, and lamps moved between them.
 
+Every room shows the presets used most in it first; Siri and commands count too. The order changes only while the app
+is not on screen. **Most Used First** in the settings turns this off.
+
 ## Siri
 
 Siri must be set to English. Phrases contain the app's name, "Lamp Control" (also "Lamp" or "Lamps"):

@@ -244,13 +244,14 @@ private struct HorizontalPan: UIGestureRecognizerRepresentable {
 
 /// A preset as a round swatch with its name below, and a ring while its colors are shown.
 struct PresetBubble: View {
+    let home: LampHome
     let preset: Preset
     let room: LampRoom
     @ScaledMetric(relativeTo: .caption) private var width: CGFloat = 72
 
     var body: some View {
         let isShown = room.isShowing(preset)
-        Button { room.apply(preset) } label: {
+        Button { home.apply(preset, in: room) } label: {
             VStack(spacing: 8) {
                 HStack(spacing: 0) {
                     ForEach(preset.tints.indices, id: \.self) { Color(preset.tints[$0]) }
