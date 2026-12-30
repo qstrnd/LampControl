@@ -91,7 +91,11 @@ private struct RoomCard: View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 18) {
                 if !room.reachable.isEmpty {
-                    PowerOrb(name: room.name, lights: room.lights, setPower: room.setPower)
+                    PowerOrb(
+                        name: room.name, lights: room.lights,
+                        turnOnOnly: home.rooms.count > 1 ? { home.turnOnOnly(room) } : nil,
+                        setPower: room.setPower
+                    )
                 }
                 NavigationLink(value: Route.room(room.id)) {
                     HStack {
@@ -121,18 +125,6 @@ private struct RoomCard: View {
                 .scrollIndicators(.hidden)
                 .contentMargins(.horizontal, 12, for: .scrollContent)
                 .padding(.horizontal, -18)  // scrolls up to the card's edges
-                if home.rooms.count > 1 {
-                    Button { home.turnOnOnly(room) } label: {
-                        Text("Only \(room.name)")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 13)
-                            .background(.primary.opacity(0.08), in: .capsule)
-                            .contentShape(.capsule)
-                    }
-                    .buttonStyle(PressedScale())
-                    .accessibilityHint("Turns this room on and all others off")
-                }
             }
         }
         .glassCard()

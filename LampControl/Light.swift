@@ -89,21 +89,30 @@ struct PowerOrb: View {
     let lights: [Light]
     var size: CGFloat = 64
     var reach: CGFloat = 13
+    /// Turns this on and everything else off. If set, it is offered when the button is held.
+    var turnOnOnly: (() -> Void)?
     let setPower: (Bool) -> Void
 
     private var isOn: Bool { lights.contains(where: \.isOn) }
+    private var onlyTitle: String { isOn ? "Turn Others Off" : "Turn On, Others Off" }
 
     var body: some View {
-        Button { setPower(!isOn) } label: {
-            Image(systemName: "power")
-                .font(.system(size: size * 0.32, weight: .semibold))
-                .foregroundStyle(isOn ? AnyShapeStyle(.black.opacity(0.65)) : AnyShapeStyle(.secondary))
-                .frame(width: size, height: size)
-                .background { Circle().fill(lights.fill).opacity(isOn ? 1 : 0) }
-                .background(Color(.tertiarySystemBackground), in: .circle)
-                .overlay { Circle().strokeBorder(.white.opacity(isOn ? 0.5 : 0.15)) }
-                .shadow(color: .black.opacity(0.1), radius: 8, y: 2)
-                .contentShape(.circle)
+        Group {
+            if let turnOnOnly {
+                // Holding opens the menu; the finger can slide to an option without lifting.
+                Menu {
+                    Button(isOn ? "Turn Off" : "Turn On", systemImage: "power") { setPower(!isOn) }
+                    Button(onlyTitle, systemImage: "scope", action: turnOnOnly)
+                } label: {
+                    face
+                } primaryAction: {
+                    setPower(!isOn)
+                }
+                .menuOrder(.fixed)
+                .accessibilityAction(named: onlyTitle, turnOnOnly)
+            } else {
+                Button { setPower(!isOn) } label: { face }
+            }
         }
         .buttonStyle(PressedScale())
         .background { LightRings(lights: lights, size: size, reach: reach) }
@@ -112,6 +121,18 @@ struct PowerOrb: View {
         .accessibilityLabel("\(name), power")
         .accessibilityValue(isOn ? "On" : "Off")
         .accessibilityAddTraits(.isToggle)
+    }
+
+    private var face: some View {
+        Image(systemName: "power")
+            .font(.system(size: size * 0.32, weight: .semibold))
+            .foregroundStyle(isOn ? AnyShapeStyle(.black.opacity(0.65)) : AnyShapeStyle(.secondary))
+            .frame(width: size, height: size)
+            .background { Circle().fill(lights.fill).opacity(isOn ? 1 : 0) }
+            .background(Color(.tertiarySystemBackground), in: .circle)
+            .overlay { Circle().strokeBorder(.white.opacity(isOn ? 0.5 : 0.15)) }
+            .shadow(color: .black.opacity(0.1), radius: 8, y: 2)
+            .contentShape(.circle)
     }
 }
 
