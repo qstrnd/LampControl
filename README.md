@@ -1,0 +1,26 @@
+# LampControl
+
+iOS app that controls Tuya floor lamps directly over the LAN (protocol 3.5, no cloud, no dependencies).
+
+- `LampControl/`: the SwiftUI app. The list of lamps is in the user defaults, their local keys
+  only in the Keychain.
+- `TuyaLAN/`: Swift package with the LAN protocol, tested against TinyTuya's output.
+- `tools/`: Python scripts. `import_code.py` shows the QR code that adds all lamps to the app;
+  `generate_vectors.py` rewrites the package's test data; `run_simulator.py` starts the debug app with
+  the lamps from `devices.json`, without storing their keys.
+- `PHASE1.md`: the lamp's data points, as verified on the real lamp.
+
+## Adding lamps
+
+1. Get the keys: run `.venv/bin/python -m tinytuya wizard` in this folder, which writes `devices.json`.
+2. Run `.venv/bin/python tools/import_code.py` and scan the code in the app under **+**.
+
+A lamp gets a new key when it is paired again; repeat both steps then. The app finds the lamps by trying
+their keys on every device in the Wi-Fi network that has TCP port 6668 open.
+
+## Development
+
+`LampControl.xcodeproj` is generated: edit `project.yml` and run `xcodegen`.
+
+`devices.json`, `tinytuya.json`, `tuya-raw.json` and `snapshot.json` contain secrets or device data and
+must stay out of Git (see `.gitignore`).

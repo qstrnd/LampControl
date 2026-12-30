@@ -1,0 +1,507 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0B0DAF9C3DEB63EF395F3A13 /* LampImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC772A69296B613349242433 /* LampImport.swift */; };
+		10BD03D4CAEC7C7ED22A1DB8 /* LampStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40208924B0EE4FC057E5D870 /* LampStore.swift */; };
+		11CD9291F701449A79BCAD24 /* LampEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 077A9943965A5DDE2EDFC5A0 /* LampEditor.swift */; };
+		377354F597DF70FBF41E35AF /* LampModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE04CC205E22DA29C6377E2 /* LampModelTests.swift */; };
+		481A6C3CCE58869994F35146 /* LampStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E6BEAA6133B92D91F98620 /* LampStoreTests.swift */; };
+		4864DEB93DDAB72B21CB7947 /* KeychainItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD39E70856DBF67D459E36C /* KeychainItem.swift */; };
+		4DA29B7F7BB858E8D8F7C3A6 /* TuyaLAN in Frameworks */ = {isa = PBXBuildFile; productRef = F2C5DA1649F243FEDC4E6CF9 /* TuyaLAN */; };
+		543DCEBF7F76428978441180 /* LampListScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6A13B040FE6AA4A5CF747C3 /* LampListScreen.swift */; };
+		5D4884DCFBD22F9BC9F40D12 /* AddLampsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D6685B7B987CB6369141777 /* AddLampsScreen.swift */; };
+		5EC57BF4BCB9D09132B83C1A /* TuyaLAN in Frameworks */ = {isa = PBXBuildFile; productRef = 5E52B75AF611ADB2EC6AA2EC /* TuyaLAN */; };
+		64F618CFA07A6D97EA012B30 /* LampHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 078F4A09943193CFBEB822E2 /* LampHome.swift */; };
+		A4B56B03904029769B983490 /* LampHomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE98B022A85C104FC1DD3B7 /* LampHomeTests.swift */; };
+		BB239627CA94137C07888434 /* LampScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63ABAF747450F4ACE8558220 /* LampScreen.swift */; };
+		CF406A520C8C3DB8BCBB00D9 /* LampControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C178C358C266A4E6A9D8FD1 /* LampControlApp.swift */; };
+		E0D9D0C29B96ED87CF2557F6 /* ColorWheel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A240093962E45AD923CB0BB0 /* ColorWheel.swift */; };
+		E54A7E8BCA78A8E18862A727 /* SavedLamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73880ACB02C49F67E089F4D0 /* SavedLamp.swift */; };
+		E5A6D94BA80B302EF808010B /* LampDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84239B9C1CED5FFF434565D8 /* LampDraft.swift */; };
+		F0C5AE89511CE1A2C222E964 /* LampModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C687409A1A25263CCAA39A8 /* LampModel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B5082C6642702604B280C924 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D4FFAD97ADA3136F87B8EA9C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6B4C9B66780552063F4EF757;
+			remoteInfo = LampControl;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		077A9943965A5DDE2EDFC5A0 /* LampEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampEditor.swift; sourceTree = "<group>"; };
+		078F4A09943193CFBEB822E2 /* LampHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampHome.swift; sourceTree = "<group>"; };
+		0BE04CC205E22DA29C6377E2 /* LampModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampModelTests.swift; sourceTree = "<group>"; };
+		0BE98B022A85C104FC1DD3B7 /* LampHomeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampHomeTests.swift; sourceTree = "<group>"; };
+		1C178C358C266A4E6A9D8FD1 /* LampControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampControlApp.swift; sourceTree = "<group>"; };
+		1D6685B7B987CB6369141777 /* AddLampsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddLampsScreen.swift; sourceTree = "<group>"; };
+		26800F613310C410A77ABEA1 /* LampControl.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LampControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		40208924B0EE4FC057E5D870 /* LampStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampStore.swift; sourceTree = "<group>"; };
+		4452DFFE692B4477F6789718 /* TuyaLAN */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TuyaLAN; path = TuyaLAN; sourceTree = SOURCE_ROOT; };
+		4AD39E70856DBF67D459E36C /* KeychainItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainItem.swift; sourceTree = "<group>"; };
+		63ABAF747450F4ACE8558220 /* LampScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampScreen.swift; sourceTree = "<group>"; };
+		73880ACB02C49F67E089F4D0 /* SavedLamp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedLamp.swift; sourceTree = "<group>"; };
+		74E6BEAA6133B92D91F98620 /* LampStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampStoreTests.swift; sourceTree = "<group>"; };
+		7C687409A1A25263CCAA39A8 /* LampModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampModel.swift; sourceTree = "<group>"; };
+		84239B9C1CED5FFF434565D8 /* LampDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampDraft.swift; sourceTree = "<group>"; };
+		A240093962E45AD923CB0BB0 /* ColorWheel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorWheel.swift; sourceTree = "<group>"; };
+		A3F9CFBB4474E446326D5BA1 /* LampControlTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LampControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC772A69296B613349242433 /* LampImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampImport.swift; sourceTree = "<group>"; };
+		D6A13B040FE6AA4A5CF747C3 /* LampListScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampListScreen.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AB26603EA86E81FFCD3412F8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4DA29B7F7BB858E8D8F7C3A6 /* TuyaLAN in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B9F570658FD366A16492B64B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5EC57BF4BCB9D09132B83C1A /* TuyaLAN in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		20B07B7657165C0D4C36E81D = {
+			isa = PBXGroup;
+			children = (
+				80A64DA5C9FAF7805D04F260 /* LampControl */,
+				7E451B5DC574B487DDC24EEA /* LampControlTests */,
+				48C00BE98C8ACC72E02DCE9B /* Packages */,
+				7B0C466FCAF3DE9AB8A6C3D1 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		48C00BE98C8ACC72E02DCE9B /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				4452DFFE692B4477F6789718 /* TuyaLAN */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		7B0C466FCAF3DE9AB8A6C3D1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				26800F613310C410A77ABEA1 /* LampControl.app */,
+				A3F9CFBB4474E446326D5BA1 /* LampControlTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7E451B5DC574B487DDC24EEA /* LampControlTests */ = {
+			isa = PBXGroup;
+			children = (
+				0BE98B022A85C104FC1DD3B7 /* LampHomeTests.swift */,
+				0BE04CC205E22DA29C6377E2 /* LampModelTests.swift */,
+				74E6BEAA6133B92D91F98620 /* LampStoreTests.swift */,
+			);
+			path = LampControlTests;
+			sourceTree = "<group>";
+		};
+		80A64DA5C9FAF7805D04F260 /* LampControl */ = {
+			isa = PBXGroup;
+			children = (
+				1D6685B7B987CB6369141777 /* AddLampsScreen.swift */,
+				A240093962E45AD923CB0BB0 /* ColorWheel.swift */,
+				4AD39E70856DBF67D459E36C /* KeychainItem.swift */,
+				1C178C358C266A4E6A9D8FD1 /* LampControlApp.swift */,
+				84239B9C1CED5FFF434565D8 /* LampDraft.swift */,
+				077A9943965A5DDE2EDFC5A0 /* LampEditor.swift */,
+				078F4A09943193CFBEB822E2 /* LampHome.swift */,
+				BC772A69296B613349242433 /* LampImport.swift */,
+				D6A13B040FE6AA4A5CF747C3 /* LampListScreen.swift */,
+				7C687409A1A25263CCAA39A8 /* LampModel.swift */,
+				63ABAF747450F4ACE8558220 /* LampScreen.swift */,
+				40208924B0EE4FC057E5D870 /* LampStore.swift */,
+				73880ACB02C49F67E089F4D0 /* SavedLamp.swift */,
+			);
+			path = LampControl;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		68848067A9EBFBD020B9FDBE /* LampControlTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 55E55487386FD47A4F6F371B /* Build configuration list for PBXNativeTarget "LampControlTests" */;
+			buildPhases = (
+				58EBA8C17A6A90F52D6B5245 /* Sources */,
+				AB26603EA86E81FFCD3412F8 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				55080A3074A53EC629EF79AA /* PBXTargetDependency */,
+			);
+			name = LampControlTests;
+			packageProductDependencies = (
+				F2C5DA1649F243FEDC4E6CF9 /* TuyaLAN */,
+			);
+			productName = LampControlTests;
+			productReference = A3F9CFBB4474E446326D5BA1 /* LampControlTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		6B4C9B66780552063F4EF757 /* LampControl */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 50984C64B0A4EE5CAEAA08A8 /* Build configuration list for PBXNativeTarget "LampControl" */;
+			buildPhases = (
+				B35CB433CC5E1937F0BFED79 /* Sources */,
+				B9F570658FD366A16492B64B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LampControl;
+			packageProductDependencies = (
+				5E52B75AF611ADB2EC6AA2EC /* TuyaLAN */,
+			);
+			productName = LampControl;
+			productReference = 26800F613310C410A77ABEA1 /* LampControl.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D4FFAD97ADA3136F87B8EA9C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = CFBB77C1D3A64F59FFEE8ED3 /* Build configuration list for PBXProject "LampControl" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 20B07B7657165C0D4C36E81D;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				CA3A28A72E9A31D39CB890E4 /* XCLocalSwiftPackageReference "TuyaLAN" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7B0C466FCAF3DE9AB8A6C3D1 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6B4C9B66780552063F4EF757 /* LampControl */,
+				68848067A9EBFBD020B9FDBE /* LampControlTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		58EBA8C17A6A90F52D6B5245 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4B56B03904029769B983490 /* LampHomeTests.swift in Sources */,
+				377354F597DF70FBF41E35AF /* LampModelTests.swift in Sources */,
+				481A6C3CCE58869994F35146 /* LampStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B35CB433CC5E1937F0BFED79 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5D4884DCFBD22F9BC9F40D12 /* AddLampsScreen.swift in Sources */,
+				E0D9D0C29B96ED87CF2557F6 /* ColorWheel.swift in Sources */,
+				4864DEB93DDAB72B21CB7947 /* KeychainItem.swift in Sources */,
+				CF406A520C8C3DB8BCBB00D9 /* LampControlApp.swift in Sources */,
+				E5A6D94BA80B302EF808010B /* LampDraft.swift in Sources */,
+				11CD9291F701449A79BCAD24 /* LampEditor.swift in Sources */,
+				64F618CFA07A6D97EA012B30 /* LampHome.swift in Sources */,
+				0B0DAF9C3DEB63EF395F3A13 /* LampImport.swift in Sources */,
+				543DCEBF7F76428978441180 /* LampListScreen.swift in Sources */,
+				F0C5AE89511CE1A2C222E964 /* LampModel.swift in Sources */,
+				BB239627CA94137C07888434 /* LampScreen.swift in Sources */,
+				10BD03D4CAEC7C7ED22A1DB8 /* LampStore.swift in Sources */,
+				E54A7E8BCA78A8E18862A727 /* SavedLamp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		55080A3074A53EC629EF79AA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6B4C9B66780552063F4EF757 /* LampControl */;
+			targetProxy = B5082C6642702604B280C924 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0F9573DC10294BF12A6405A3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.lampcontrol.LampControlTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LampControl.app/LampControl";
+			};
+			name = Release;
+		};
+		1FAC3BFB02FD0404E35CA0E6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		34A696B55E46D5E5AE3DD8D5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Lamp;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scans the import code that contains your lamps' keys.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connects directly to your lamp over Wi-Fi to control it.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.lampcontrol.LampControl;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4B849E92A9081C88EE2F4DAE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		61BF4449DD632CC6790914E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.lampcontrol.LampControlTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LampControl.app/LampControl";
+			};
+			name = Debug;
+		};
+		D139325A21B649C44ACB7FBE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Lamp;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scans the import code that contains your lamps' keys.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connects directly to your lamp over Wi-Fi to control it.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.lampcontrol.LampControl;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		50984C64B0A4EE5CAEAA08A8 /* Build configuration list for PBXNativeTarget "LampControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				34A696B55E46D5E5AE3DD8D5 /* Debug */,
+				D139325A21B649C44ACB7FBE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		55E55487386FD47A4F6F371B /* Build configuration list for PBXNativeTarget "LampControlTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				61BF4449DD632CC6790914E7 /* Debug */,
+				0F9573DC10294BF12A6405A3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CFBB77C1D3A64F59FFEE8ED3 /* Build configuration list for PBXProject "LampControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1FAC3BFB02FD0404E35CA0E6 /* Debug */,
+				4B849E92A9081C88EE2F4DAE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		CA3A28A72E9A31D39CB890E4 /* XCLocalSwiftPackageReference "TuyaLAN" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = TuyaLAN;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5E52B75AF611ADB2EC6AA2EC /* TuyaLAN */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TuyaLAN;
+		};
+		F2C5DA1649F243FEDC4E6CF9 /* TuyaLAN */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TuyaLAN;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D4FFAD97ADA3136F87B8EA9C /* Project object */;
+}

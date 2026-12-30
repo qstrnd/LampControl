@@ -1,0 +1,157 @@
+import CoreGraphics
+import Testing
+import TuyaLAN
+@testable import LampControl
+
+actor FakeLamp: LampControlling {
+    private(set) var state = LampState(isOn: true, mode: .color, color: LampColor(hue: 6, saturation: 839, value: 300))
+    private(set) var colors: [LampColor] = []
+    private(set) var disconnects = 0
+    private var error: TuyaError?
+    private var isHeld = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    func fail(with error: TuyaError?) { self.error = error }
+    func change(_ update: @Sendable (inout LampState) -> Void) { update(&state) }
+
+    /// Makes calls wait until `release()`.
+    func hold() { isHeld = true }
+    func release() {
+        isHeld = false
+        waiting.forEach { $0.resume() }
+        waiting = []
+    }
+    func waitForCall() async { while waiting.isEmpty { await Task.yield() } }
+
+    private func respond() async throws {
+        if isHeld { await withCheckedContinuation { waiting.append($0) } }
+        if let error { throw error }
+    }
+
+    func status() async throws -> LampState {
+        let answer = state
+        try await respond()
+        return answer
+    }
+    func setPower(_ isOn: Bool) async throws -> LampState {
+        try await respond()
+        state.isOn = isOn
+        return state
+    }
+    func setColor(_ color: LampColor) async throws -> LampState {
+        colors.append(color)
+        try await respond()
+        state.color = color
+        state.mode = .color
+        return state
+    }
+    func disconnect() { disconnects += 1 }
+}
+
+@MainActor
+struct LampModelTests {
+    private let lamp = FakeLamp()
+    private let model: LampModel
+
+    init() { model = LampModel(lamp: lamp) }
+
+    @Test func showsLampState() async {
+        #expect(model.state == nil)
+        await model.refresh()
+        #expect(await model.state == lamp.state)
+        #expect(model.error == nil)
+    }
+
+    @Test func changesShowImmediatelyAndReachTheLamp() async {
+        await model.refresh()
+        model.setPower(false)
+        #expect(model.state?.isOn == false)
+        await model.suspend()
+        #expect(await lamp.state.isOn == false)
+        #expect(await lamp.disconnects == 1)
+    }
+
+    @Test func draggingSendsOnlyTheLatestValue() async {
+        await model.refresh()
+        await lamp.hold()
+        model.setBrightness(400)
+        await lamp.waitForCall()
+        for brightness in 401...600 { model.setBrightness(brightness) }
+        #expect(model.state?.brightness == 600)
+        await lamp.release()
+        await model.suspend()
+        #expect(await lamp.colors.map(\.value) == [400, 600])
+        #expect(model.state?.brightness == 600)
+    }
+
+    @Test func powerAndColorChangedTogetherAreBothSent() async {
+        await model.refresh()
+        model.setBrightness(500)
+        model.setPower(false)
+        await model.suspend()
+        #expect(await lamp.state.brightness == 500)
+        #expect(await lamp.state.isOn == false)
+    }
+
+    @Test func outdatedStatusDoesNotUndoAChange() async {
+        await model.refresh()
+        await lamp.hold()
+        async let refresh: Void = model.refresh()
+        await lamp.waitForCall()
+        model.setPower(false)
+        await lamp.release()
+        await refresh
+        #expect(model.state?.isOn == false)
+        await model.suspend()
+        #expect(model.state?.isOn == false)
+    }
+
+    @Test func failedChangeIsUndoneAndReported() async {
+        await model.refresh()
+        await lamp.fail(with: .timeout)
+        model.setPower(false)
+        await model.suspend()
+        #expect(model.state?.isOn == true)
+        #expect(model.error == .timeout)
+        await lamp.fail(with: nil)
+        await model.refresh()
+        #expect(model.error == nil)
+    }
+
+    @Test func pickingAColorKeepsBrightness() async {
+        await model.refresh()
+        model.setHue(240, saturation: 1000)
+        await model.suspend()
+        #expect(await lamp.colors == [LampColor(hue: 240, saturation: 1000, value: 300)])
+    }
+
+    @Test func brightnessInWhiteModeStaysWhite() async {
+        await lamp.change { $0.mode = .white }
+        await model.refresh()
+        model.setBrightness(500)
+        await model.suspend()
+        #expect(await lamp.colors == [LampColor(hue: 6, saturation: 0, value: 500)])
+    }
+
+    @Test func withoutALampNothingHappens() async {
+        let model = LampModel(lamp: nil)
+        await model.refresh()
+        model.setPower(true)
+        #expect(!model.isConfigured)
+        #expect(model.state == nil && model.error == nil)
+    }
+}
+
+@MainActor
+struct ColorWheelTests {
+    @Test(arguments: [
+        (CGPoint(x: 200, y: 100), 0, 1000), (CGPoint(x: 100, y: 200), 90, 1000),
+        (CGPoint(x: 50, y: 100), 180, 500), (CGPoint(x: 100, y: 0), 270, 1000),
+        (CGPoint(x: 100, y: 100), 0, 0), (CGPoint(x: 900, y: 100), 0, 1000),
+    ])
+    func selection(point: CGPoint, hue: Int, saturation: Int) {
+        let result = ColorWheel.selection(at: point, radius: 100)
+        #expect(result.hue == hue)
+        #expect(result.saturation == saturation)
+    }
+}

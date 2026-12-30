@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+
+# Tuya secrets and dumps (contain the local key)
+devices.json
+tinytuya.json
+tuya-raw.json
+snapshot.json
+*.local.json
+.env
+
+# Xcode
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+
+# Settings of Claude Code on this Mac
+.claude/settings.local.json
