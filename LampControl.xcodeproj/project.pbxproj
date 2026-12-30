@@ -23,6 +23,7 @@
 		64F618CFA07A6D97EA012B30 /* LampHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 078F4A09943193CFBEB822E2 /* LampHome.swift */; };
 		6679A330C49F670D4C5A3801 /* CommandEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6306CA1E84228CF6504A720 /* CommandEditor.swift */; };
 		7A4413E969FCF261832494E1 /* DemoLamps.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDCDA4EE993AC36A4A39A45A /* DemoLamps.swift */; };
+		957C3722DD7256BE03707AF7 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 60366C927188E3806B7DDD83 /* AppIcon.icon */; };
 		A30466BBC1FA2FC8B8B14229 /* RoomScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F099C994D86A857FD7301DF3 /* RoomScreen.swift */; };
 		A4B56B03904029769B983490 /* LampHomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE98B022A85C104FC1DD3B7 /* LampHomeTests.swift */; };
 		AEF013AFD155DBD4E7C1CD96 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81AF6E61CF0299A50B5516D9 /* SettingsScreen.swift */; };
@@ -63,6 +64,7 @@
 		4452DFFE692B4477F6789718 /* TuyaLAN */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TuyaLAN; path = TuyaLAN; sourceTree = SOURCE_ROOT; };
 		4AD39E70856DBF67D459E36C /* KeychainItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainItem.swift; sourceTree = "<group>"; };
 		5CEFF42F5CFC7EB484BD14C5 /* LampCommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampCommandTests.swift; sourceTree = "<group>"; };
+		60366C927188E3806B7DDD83 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		61562A640579FBE2AF332F29 /* Light.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Light.swift; sourceTree = "<group>"; };
 		63ABAF747450F4ACE8558220 /* LampScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampScreen.swift; sourceTree = "<group>"; };
 		6F30B7423A0747455F436FDC /* Preset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preset.swift; sourceTree = "<group>"; };
@@ -149,6 +151,7 @@
 			isa = PBXGroup;
 			children = (
 				1D6685B7B987CB6369141777 /* AddLampsScreen.swift */,
+				60366C927188E3806B7DDD83 /* AppIcon.icon */,
 				A240093962E45AD923CB0BB0 /* ColorWheel.swift */,
 				F6306CA1E84228CF6504A720 /* CommandEditor.swift */,
 				FDCDA4EE993AC36A4A39A45A /* DemoLamps.swift */,
@@ -205,6 +208,7 @@
 			buildConfigurationList = 50984C64B0A4EE5CAEAA08A8 /* Build configuration list for PBXNativeTarget "LampControl" */;
 			buildPhases = (
 				B35CB433CC5E1937F0BFED79 /* Sources */,
+				AE288654E5AA797BBFCEB495 /* Resources */,
 				B9F570658FD366A16492B64B /* Frameworks */,
 			);
 			buildRules = (
@@ -252,6 +256,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AE288654E5AA797BBFCEB495 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				957C3722DD7256BE03707AF7 /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		58EBA8C17A6A90F52D6B5245 /* Sources */ = {
@@ -393,7 +408,7 @@
 		34A696B55E46D5E5AE3DD8D5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = LampControl/Info.plist;
@@ -490,7 +505,7 @@
 		D139325A21B649C44ACB7FBE /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = LampControl/Info.plist;

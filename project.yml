@@ -36,7 +36,7 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: Scans the import code that contains your lamps' keys.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon  # LampControl/AppIcon.icon, opens in Icon Composer
   LampControlTests:
     type: bundle.unit-test
     platform: iOS
