@@ -35,10 +35,10 @@ final class LampHome {
         let model: LampModel
         nonisolated let id: String
 
-        fileprivate init(lamp: SavedLamp) {
+        fileprivate init(lamp: SavedLamp, lastState: LampState? = nil) {
             self.lamp = lamp
             id = lamp.id
-            model = LampModel()
+            model = LampModel(lastState: lastState)
         }
     }
 
@@ -51,6 +51,9 @@ final class LampHome {
     private(set) var isSearching = false
     /// Why the last search could not run, for example without local network access.
     private(set) var searchError: TuyaError?
+
+    /// Told whether any lamp is on, whenever that is known.
+    @ObservationIgnored var showState: (Bool) -> Void = { _ in }
 
     @ObservationIgnored private let store: LampStore
     @ObservationIgnored private let finder: any LampFinding
@@ -72,7 +75,8 @@ final class LampHome {
         self.store = store
         self.finder = finder
         self.makeClient = makeClient
-        entries = store.loadLamps().map(Entry.init)
+        let states = store.loadStates()
+        entries = store.loadLamps().map { Entry(lamp: $0, lastState: states[$0.id]) }
         presets = store.loadPresets()
         savedRooms = store.loadRooms()
         commands = store.loadCommands()
@@ -244,6 +248,7 @@ final class LampHome {
         let changed = change()
         rememberLampsOn()
         for lamp in changed { await lamp.model.finishSending() }
+        if entries.contains(where: \.model.isReachable) { showState(isOn) }  // a change may have failed
         guard changed.contains(where: \.model.isReachable) else {
             throw searchError == .localNetworkDenied ? CommandError.noLocalNetwork : .noAnswer
         }
@@ -297,6 +302,8 @@ final class LampHome {
 
     private func rememberLampsOn() {
         let lamps = lampsOn
+        // Away from home nothing is known about the lamps.
+        if entries.contains(where: \.model.isReachable) { showState(!lamps.isEmpty) }
         guard !lamps.isEmpty, lamps != lastOn else { return }
         lastOn = lamps
         store.saveLastOn(lamps)
@@ -369,6 +376,7 @@ final class LampHome {
         defer {
             runningRefreshes -= 1
             lampsOnChanged()
+            saveStates()
         }
         await withTaskGroup(of: Void.self) { group in
             for entry in entries where entry.model.isConfigured {
@@ -385,6 +393,12 @@ final class LampHome {
 
     private func disconnect() async {
         for entry in entries { await entry.model.suspend() }
+        saveStates()
+    }
+
+    private func saveStates() {
+        let states = entries.compactMap { entry in entry.model.confirmed.map { (entry.id, $0) } }
+        store.saveStates(Dictionary(uniqueKeysWithValues: states))
     }
 
     // MARK: - Searching

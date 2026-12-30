@@ -111,5 +111,5 @@ struct SettingsScreen: View {
 
 extension Bundle {
     /// The name Siri listens for.
-    var appName: String { object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Lamp" }
+    var appName: String { object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Lamp Control" }
 }

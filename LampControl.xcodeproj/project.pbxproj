@@ -13,16 +13,20 @@
 		11CD9291F701449A79BCAD24 /* LampEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 077A9943965A5DDE2EDFC5A0 /* LampEditor.swift */; };
 		2DEA4A34E32FE102D19CBAB9 /* LampCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 235FA9CA9531DC750734B393 /* LampCommand.swift */; };
 		377354F597DF70FBF41E35AF /* LampModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE04CC205E22DA29C6377E2 /* LampModelTests.swift */; };
+		38B19FFB3EF1DC29D192EAAC /* ControlIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06851E98B6E36B495742A25 /* ControlIntent.swift */; };
 		3E7CE9E7FC44F59DFC14342F /* SiriActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED3F745A54C1C54370F2465A /* SiriActions.swift */; };
 		3E97297C9EBFBE6AB0E41482 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8416614C9684786151CC4F82 /* PrivacyInfo.xcprivacy */; };
 		481A6C3CCE58869994F35146 /* LampStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E6BEAA6133B92D91F98620 /* LampStoreTests.swift */; };
 		4864DEB93DDAB72B21CB7947 /* KeychainItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD39E70856DBF67D459E36C /* KeychainItem.swift */; };
 		4DA29B7F7BB858E8D8F7C3A6 /* TuyaLAN in Frameworks */ = {isa = PBXBuildFile; productRef = F2C5DA1649F243FEDC4E6CF9 /* TuyaLAN */; };
 		564A8E342D8BD84F122AD99A /* Preset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F30B7423A0747455F436FDC /* Preset.swift */; };
+		5A79E60D5F689AC3166CCD72 /* LampControls.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 48EBBE3AB15ABC22E9ACB9C9 /* LampControls.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5D4884DCFBD22F9BC9F40D12 /* AddLampsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D6685B7B987CB6369141777 /* AddLampsScreen.swift */; };
 		5EC57BF4BCB9D09132B83C1A /* TuyaLAN in Frameworks */ = {isa = PBXBuildFile; productRef = 5E52B75AF611ADB2EC6AA2EC /* TuyaLAN */; };
 		64F618CFA07A6D97EA012B30 /* LampHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 078F4A09943193CFBEB822E2 /* LampHome.swift */; };
 		6679A330C49F670D4C5A3801 /* CommandEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6306CA1E84228CF6504A720 /* CommandEditor.swift */; };
+		6BAE193FD1DF202E37DC7DDA /* LampControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4949A298D21B97709D79A3 /* LampControls.swift */; };
+		76BB13A51B2E7116806D0A6B /* ControlIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06851E98B6E36B495742A25 /* ControlIntent.swift */; };
 		7A4413E969FCF261832494E1 /* DemoLamps.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDCDA4EE993AC36A4A39A45A /* DemoLamps.swift */; };
 		957C3722DD7256BE03707AF7 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 60366C927188E3806B7DDD83 /* AppIcon.icon */; };
 		A30466BBC1FA2FC8B8B14229 /* RoomScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F099C994D86A857FD7301DF3 /* RoomScreen.swift */; };
@@ -40,9 +44,17 @@
 		E54A7E8BCA78A8E18862A727 /* SavedLamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73880ACB02C49F67E089F4D0 /* SavedLamp.swift */; };
 		E5A6D94BA80B302EF808010B /* LampDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84239B9C1CED5FFF434565D8 /* LampDraft.swift */; };
 		F0C5AE89511CE1A2C222E964 /* LampModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C687409A1A25263CCAA39A8 /* LampModel.swift */; };
+		FC10107ACC0E53AD32B0C9CF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 152E5C14F3E6AD30EC9F1383 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		8BDBD6702D58CD58294B604B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D4FFAD97ADA3136F87B8EA9C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6D622123A5762F09C3CC87B4;
+			remoteInfo = LampControls;
+		};
 		B5082C6642702604B280C924 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = D4FFAD97ADA3136F87B8EA9C /* Project object */;
@@ -52,17 +64,35 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		600411C79CCC5128EFF565C4 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A79E60D5F689AC3166CCD72 /* LampControls.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		077A9943965A5DDE2EDFC5A0 /* LampEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampEditor.swift; sourceTree = "<group>"; };
 		078F4A09943193CFBEB822E2 /* LampHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampHome.swift; sourceTree = "<group>"; };
 		0BE04CC205E22DA29C6377E2 /* LampModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampModelTests.swift; sourceTree = "<group>"; };
 		0BE98B022A85C104FC1DD3B7 /* LampHomeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampHomeTests.swift; sourceTree = "<group>"; };
+		152E5C14F3E6AD30EC9F1383 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		1C178C358C266A4E6A9D8FD1 /* LampControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampControlApp.swift; sourceTree = "<group>"; };
 		1D6685B7B987CB6369141777 /* AddLampsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddLampsScreen.swift; sourceTree = "<group>"; };
 		235FA9CA9531DC750734B393 /* LampCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampCommand.swift; sourceTree = "<group>"; };
 		26800F613310C410A77ABEA1 /* LampControl.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LampControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2CE9B6FC7567B954D9DA5EA2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3B4949A298D21B97709D79A3 /* LampControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampControls.swift; sourceTree = "<group>"; };
 		40208924B0EE4FC057E5D870 /* LampStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampStore.swift; sourceTree = "<group>"; };
 		4452DFFE692B4477F6789718 /* TuyaLAN */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TuyaLAN; path = TuyaLAN; sourceTree = SOURCE_ROOT; };
+		48EBBE3AB15ABC22E9ACB9C9 /* LampControls.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LampControls.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4AD39E70856DBF67D459E36C /* KeychainItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainItem.swift; sourceTree = "<group>"; };
 		5CEFF42F5CFC7EB484BD14C5 /* LampCommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampCommandTests.swift; sourceTree = "<group>"; };
 		60366C927188E3806B7DDD83 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
@@ -76,11 +106,14 @@
 		8416614C9684786151CC4F82 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		84239B9C1CED5FFF434565D8 /* LampDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampDraft.swift; sourceTree = "<group>"; };
 		9147149A956833ED1088C9DB /* LampRoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampRoomTests.swift; sourceTree = "<group>"; };
+		A06851E98B6E36B495742A25 /* ControlIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlIntent.swift; sourceTree = "<group>"; };
 		A240093962E45AD923CB0BB0 /* ColorWheel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorWheel.swift; sourceTree = "<group>"; };
 		A3F9CFBB4474E446326D5BA1 /* LampControlTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LampControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC772A69296B613349242433 /* LampImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampImport.swift; sourceTree = "<group>"; };
 		BFF3E26B4FB7DEE5CE3E8A88 /* LampRoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampRoom.swift; sourceTree = "<group>"; };
 		C000A52EC1F035D771262BB1 /* SiriNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriNames.swift; sourceTree = "<group>"; };
+		C0BB43D438A41E4153B2CF23 /* LampControls.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LampControls.entitlements; sourceTree = "<group>"; };
+		C28E88D2207035A9450D3FD9 /* LampControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LampControl.entitlements; sourceTree = "<group>"; };
 		CCB89FF763B086350DE9D5DC /* HomeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreen.swift; sourceTree = "<group>"; };
 		D42CFC64093438E5F0819AEF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		ED3F745A54C1C54370F2465A /* SiriActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriActions.swift; sourceTree = "<group>"; };
@@ -114,6 +147,7 @@
 			isa = PBXGroup;
 			children = (
 				80A64DA5C9FAF7805D04F260 /* LampControl */,
+				58F51DCCC038B64E5D86CB5D /* LampControls */,
 				7E451B5DC574B487DDC24EEA /* LampControlTests */,
 				48C00BE98C8ACC72E02DCE9B /* Packages */,
 				7B0C466FCAF3DE9AB8A6C3D1 /* Products */,
@@ -128,10 +162,23 @@
 			name = Packages;
 			sourceTree = "<group>";
 		};
+		58F51DCCC038B64E5D86CB5D /* LampControls */ = {
+			isa = PBXGroup;
+			children = (
+				A06851E98B6E36B495742A25 /* ControlIntent.swift */,
+				2CE9B6FC7567B954D9DA5EA2 /* Info.plist */,
+				C0BB43D438A41E4153B2CF23 /* LampControls.entitlements */,
+				3B4949A298D21B97709D79A3 /* LampControls.swift */,
+				152E5C14F3E6AD30EC9F1383 /* PrivacyInfo.xcprivacy */,
+			);
+			path = LampControls;
+			sourceTree = "<group>";
+		};
 		7B0C466FCAF3DE9AB8A6C3D1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				26800F613310C410A77ABEA1 /* LampControl.app */,
+				48EBBE3AB15ABC22E9ACB9C9 /* LampControls.appex */,
 				A3F9CFBB4474E446326D5BA1 /* LampControlTests.xctest */,
 			);
 			name = Products;
@@ -161,6 +208,7 @@
 				D42CFC64093438E5F0819AEF /* Info.plist */,
 				4AD39E70856DBF67D459E36C /* KeychainItem.swift */,
 				235FA9CA9531DC750734B393 /* LampCommand.swift */,
+				C28E88D2207035A9450D3FD9 /* LampControl.entitlements */,
 				1C178C358C266A4E6A9D8FD1 /* LampControlApp.swift */,
 				84239B9C1CED5FFF434565D8 /* LampDraft.swift */,
 				077A9943965A5DDE2EDFC5A0 /* LampEditor.swift */,
@@ -213,10 +261,12 @@
 				B35CB433CC5E1937F0BFED79 /* Sources */,
 				AE288654E5AA797BBFCEB495 /* Resources */,
 				B9F570658FD366A16492B64B /* Frameworks */,
+				600411C79CCC5128EFF565C4 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F53ACC9F0C2644E32DF28092 /* PBXTargetDependency */,
 			);
 			name = LampControl;
 			packageProductDependencies = (
@@ -225,6 +275,24 @@
 			productName = LampControl;
 			productReference = 26800F613310C410A77ABEA1 /* LampControl.app */;
 			productType = "com.apple.product-type.application";
+		};
+		6D622123A5762F09C3CC87B4 /* LampControls */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 74D3570E128326014424D52B /* Build configuration list for PBXNativeTarget "LampControls" */;
+			buildPhases = (
+				D122BAF43A40D7FBBDDA2923 /* Sources */,
+				1CA7B3501E843FC84873104E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LampControls;
+			packageProductDependencies = (
+			);
+			productName = LampControls;
+			productReference = 48EBBE3AB15ABC22E9ACB9C9 /* LampControls.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -240,6 +308,10 @@
 						ProvisioningStyle = Automatic;
 					};
 					6B4C9B66780552063F4EF757 = {
+						DevelopmentTeam = C8ZP5CBZNS;
+						ProvisioningStyle = Automatic;
+					};
+					6D622123A5762F09C3CC87B4 = {
 						DevelopmentTeam = C8ZP5CBZNS;
 						ProvisioningStyle = Automatic;
 					};
@@ -264,11 +336,20 @@
 			targets = (
 				6B4C9B66780552063F4EF757 /* LampControl */,
 				68848067A9EBFBD020B9FDBE /* LampControlTests */,
+				6D622123A5762F09C3CC87B4 /* LampControls */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		1CA7B3501E843FC84873104E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FC10107ACC0E53AD32B0C9CF /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AE288654E5AA797BBFCEB495 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -300,6 +381,7 @@
 				5D4884DCFBD22F9BC9F40D12 /* AddLampsScreen.swift in Sources */,
 				E0D9D0C29B96ED87CF2557F6 /* ColorWheel.swift in Sources */,
 				6679A330C49F670D4C5A3801 /* CommandEditor.swift in Sources */,
+				76BB13A51B2E7116806D0A6B /* ControlIntent.swift in Sources */,
 				7A4413E969FCF261832494E1 /* DemoLamps.swift in Sources */,
 				CAD88C43CDF1A08C40CB95A7 /* HomeScreen.swift in Sources */,
 				4864DEB93DDAB72B21CB7947 /* KeychainItem.swift in Sources */,
@@ -324,6 +406,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D122BAF43A40D7FBBDDA2923 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				38B19FFB3EF1DC29D192EAAC /* ControlIntent.swift in Sources */,
+				6BAE193FD1DF202E37DC7DDA /* LampControls.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -331,6 +422,11 @@
 			isa = PBXTargetDependency;
 			target = 6B4C9B66780552063F4EF757 /* LampControl */;
 			targetProxy = B5082C6642702604B280C924 /* PBXContainerItemProxy */;
+		};
+		F53ACC9F0C2644E32DF28092 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6D622123A5762F09C3CC87B4 /* LampControls */;
+			targetProxy = 8BDBD6702D58CD58294B604B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -423,6 +519,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = LampControl/LampControl.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = LampControl/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -431,6 +528,23 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.qstrnd.LampControl;
 				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		36125048DD387139E52636E1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LampControls/LampControls.entitlements;
+				INFOPLIST_FILE = LampControls/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.qstrnd.LampControl.Controls;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) LAMP_EXTENSION";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -516,6 +630,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = LampControl/LampControl.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = LampControl/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -524,6 +639,23 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.qstrnd.LampControl;
 				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		D271D7B2EE370683F81D429B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LampControls/LampControls.entitlements;
+				INFOPLIST_FILE = LampControls/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.qstrnd.LampControl.Controls;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) LAMP_EXTENSION";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -545,6 +677,15 @@
 			buildConfigurations = (
 				61BF4449DD632CC6790914E7 /* Debug */,
 				0F9573DC10294BF12A6405A3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		74D3570E128326014424D52B /* Build configuration list for PBXNativeTarget "LampControls" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				36125048DD387139E52636E1 /* Debug */,
+				D271D7B2EE370683F81D429B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

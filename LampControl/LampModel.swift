@@ -18,15 +18,16 @@ extension LampClient: LampControlling {}
 @MainActor
 @Observable
 final class LampModel {
-    /// The state to show, including changes that are still on their way. Nil until first read.
+    /// The state to show, including changes that are still on their way. Starts with the one from the
+    /// last time the app ran, if there is one.
     private(set) var state: LampState?
     /// The last failure; cleared by the next success.
     private(set) var error: TuyaError?
 
     /// False until the lamp's address is known.
     var isConfigured: Bool { lamp != nil }
-    /// Whether the last contact with the lamp worked.
-    var isReachable: Bool { state != nil && error == nil }
+    /// Whether the last contact with the lamp worked. Assumed at first if its last state is known.
+    var isReachable: Bool { isConfigured && state != nil && error == nil }
 
     private struct Change {
         var isOn: Bool?
@@ -35,14 +36,16 @@ final class LampModel {
 
     private var lamp: (any LampControlling)?
     /// The last state the lamp itself reported; shown again when a change fails.
-    @ObservationIgnored private var confirmed: LampState?
+    @ObservationIgnored private(set) var confirmed: LampState?
     @ObservationIgnored private var pending: Change?
     @ObservationIgnored private var sending: Task<Void, Never>?
     /// Grows with every change, so that a status read before it can be recognized as outdated.
     @ObservationIgnored private var revision = 0
 
-    init(lamp: (any LampControlling)? = nil) {
+    init(lamp: (any LampControlling)? = nil, lastState: LampState? = nil) {
         self.lamp = lamp
+        state = lastState
+        confirmed = lastState
     }
 
     /// Uses another connection from now on, for example after the lamp's address changed.

@@ -138,6 +138,18 @@ struct LampCommandTests {
         #expect(try await home.performToggle().roomsOn == ["Living Room"])
     }
 
+    @Test func showsWhetherAnyLampIsOn() async throws {
+        var shown: [Bool] = []
+        home.showState = { if shown.last != $0 { shown.append($0) } }
+        _ = try await home.performToggle()
+        #expect(shown == [true, false])
+        _ = try await home.performToggle()
+        #expect(shown == [true, false, true])
+        for host in ["10.0.0.1", "10.0.0.2", "10.0.0.3"] { await network.remove(host) }
+        await home.refresh()
+        #expect(shown == [true, false, true])  // away from home, the last known state stays
+    }
+
     @Test func recognizesTakenCommandNames() {
         let movie = LampCommand(name: "Movie Night", synonyms: ["Film"])
         home.update(movie)

@@ -59,6 +59,27 @@ final class LampStoreTests {
         #expect(store.loadLamps() == [lamp])
     }
 
+    @Test func startsWithTheLastStateOfTheLamps() async throws {
+        let network = FakeNetwork()
+        await network.place(key: key, at: "10.0.0.1")
+        func launch() -> LampHome {
+            LampHome(store: store, finder: network) { host, _ in FakeClient(host: host, network: network) }
+        }
+        let first = launch()
+        try first.update(SavedLamp(name: "Left", room: "Bedroom", host: "10.0.0.1"), newKey: key)
+        #expect(try #require(first.rooms.first).reachable.isEmpty)  // nothing is known yet
+        await first.refresh()
+        try #require(first.rooms.first).setBrightness(700)
+        await first.suspend()
+
+        let second = launch()
+        let room = try #require(second.rooms.first)
+        #expect(room.isOn && room.brightness == 700)  // before any contact with the lamp
+        await network.remove("10.0.0.1")
+        await second.refresh()
+        #expect(room.reachable.isEmpty && !second.isOn)
+    }
+
     @Test func savesPresets() {
         #expect(store.loadPresets() == Preset.starters)
         let presets = [Preset(name: "Mine", tints: [Preset.Tint(hue: 10, saturation: 900)])]

@@ -18,14 +18,17 @@ targets:
   LampControl:
     type: application
     platform: iOS
-    sources: [LampControl]
+    sources:
+      - LampControl
+      - LampControls/ControlIntent.swift
     dependencies:
       - package: TuyaLAN
+      - target: LampControls
     info:
       path: LampControl/Info.plist  # written by xcodegen
       properties:
-        CFBundleDisplayName: Lamp
-        CFBundleName: Lamp  # shown on the Shortcuts button in the settings
+        CFBundleDisplayName: Lamp Control
+        CFBundleName: Lamp Control  # shown on the Shortcuts button in the settings
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false  # only CryptoKit, which is part of iOS
@@ -37,12 +40,37 @@ targets:
         # Other names of the app that Siri understands.
         INAlternativeAppNames:
           - INAlternativeAppName: Lamps
-          - INAlternativeAppName: Lamp Control
+          - INAlternativeAppName: Lamp
+    entitlements:
+      path: LampControl/LampControl.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.qstrnd.LampControl]  # shows the state in Control Center
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.qstrnd.LampControl
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon  # LampControl/AppIcon.icon, opens in Icon Composer
+  LampControls:  # the Control Center button
+    type: app-extension
+    platform: iOS
+    sources: [LampControls]
+    info:
+      path: LampControls/Info.plist  # written by xcodegen
+      properties:
+        CFBundleDisplayName: Lamp Control
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: LampControls/LampControls.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.qstrnd.LampControl]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.qstrnd.LampControl.Controls
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) LAMP_EXTENSION
   LampControlTests:
     type: bundle.unit-test
     platform: iOS

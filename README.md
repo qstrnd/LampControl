@@ -4,6 +4,7 @@ iOS app that controls Tuya floor lamps directly over the LAN (protocol 3.5, no c
 
 - `LampControl/`: the SwiftUI app. Lamps are controlled by room; color presets are shared by all rooms. The list of lamps is in the user defaults, their local keys
   only in the Keychain.
+- `LampControls/`: the extension with the Control Center button. The button's action runs in the app.
 - `TuyaLAN/`: Swift package with the LAN protocol, tested against TinyTuya's output.
 - `tools/`: Python scripts. `import_code.py` shows the QR code that adds all lamps to the app;
   `generate_vectors.py` rewrites the package's test data; `run_simulator.py` starts the debug app with
@@ -18,14 +19,14 @@ added, renamed, reordered and deleted, and lamps moved between them.
 
 ## Siri
 
-Siri must be set to English. Phrases contain the app's name, "Lamp" (also "Lamps" or "Lamp Control"):
+Siri must be set to English. Phrases contain the app's name, "Lamp Control" (also "Lamp" or "Lamps"):
 
-- "Turn on Living Room with Lamp", "Turn off Living Room with Lamp", "Only Living Room with Lamp"
-- "Set Living Room to Sunset with Lamp", with every preset
-- "Dim Living Room with Lamp" (Siri asks for the percentage), "Turn everything off with Lamp"
-- "Toggle the lights with Lamp" turns everything off or, if nothing is on, the lamps back on that were on last,
+- "Turn on Living Room with Lamp Control", "Turn off Living Room with Lamp Control", "Only Living Room with Lamp Control"
+- "Set Living Room to Sunset with Lamp Control", with every preset
+- "Dim Living Room with Lamp Control" (Siri asks for the percentage), "Turn everything off with Lamp Control"
+- "Toggle the lights with Lamp Control" turns everything off or, if nothing is on, the lamps back on that were on last,
   like the button at the bottom of the home screen
-- your own commands: "Movie Night with Lamp"
+- your own commands: "Movie Night with Lamp Control"
 
 Commands are made under **Settings**. Each has a name, optional other names, an answer, and for every room: leave it,
 turn it off, or turn it on with a preset, a brightness, or both. To leave out the app's name, make a shortcut in the
@@ -33,6 +34,12 @@ Shortcuts app and give it the phrase as its name.
 
 Siri also works while the iPhone is locked, so the keys can be read from the Keychain once the iPhone has been
 unlocked after a restart.
+
+## Control Center
+
+The control "All Lamps" does the same as the button at the bottom of the home screen, without opening the app. It can
+also be put on the Lock Screen and the Action button. It shows whether any lamp was on when the app last reached the
+lamps, so changes made with other apps appear only after the app or the control has been used again.
 
 ## Adding lamps
 

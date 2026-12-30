@@ -12,7 +12,11 @@ struct LampControlApp: App {
 
 extension LampHome {
     /// Used by the screens and by Siri, which can start the app without any screen.
-    static let shared = forLaunch()
+    static let shared = {
+        let home = forLaunch()
+        home.showState = AllRoomsState.show
+        return home
+    }()
 
     private static func forLaunch() -> LampHome {
         #if DEBUG

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A color as the lamp stores it in DP 24. Out-of-range values are clamped.
-public struct LampColor: Equatable, Hashable, Sendable {
+public struct LampColor: Codable, Equatable, Hashable, Sendable {
     /// Degrees, 0...360.
     public let hue: Int
     /// 0...1000.
@@ -35,14 +35,14 @@ public struct LampColor: Equatable, Hashable, Sendable {
     }
 }
 
-public enum LampMode: String, Sendable {
+public enum LampMode: String, Codable, Sendable {
     case white
     case color = "colour"
     case scene
     case music
 }
 
-public struct LampState: Equatable, Sendable {
+public struct LampState: Codable, Equatable, Sendable {
     public var isOn: Bool
     public var mode: LampMode
     public var color: LampColor

@@ -73,14 +73,10 @@ struct ToggleLightsIntent: AppIntent {
     static let title: LocalizedStringResource = "Toggle the Lights"
     static let description = IntentDescription("Turns everything off. If nothing is on, turns the lamps back on that were on last.")
 
-    @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
-        let (rooms, missing) = try await LampHome.shared.performToggle()
-        let answer = switch rooms.count {
-        case 0: "Everything is off."
-        case 1: "\(rooms[0]) is on."
-        default: "\(rooms.formatted(.list(type: .and))) are on."
-        }
-        return .result(dialog: .answer(answer, missing: missing))
+    /// Without an answer, as a shortcut would show it as a message. The lamps show that it worked.
+    @MainActor func perform() async throws -> some IntentResult {
+        _ = try await LampHome.shared.performToggle()
+        return .result()
     }
 }
 
