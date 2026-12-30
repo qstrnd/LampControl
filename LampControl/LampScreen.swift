@@ -84,9 +84,9 @@ private struct LampHeader: View {
     let setPower: (Bool) -> Void
 
     var body: some View {
-        VStack(spacing: 44) {
-            PowerOrb(name: "Lamp", lights: [Light(state)], size: 112, reach: 44, setPower: setPower)
-                .padding(.top, 36)
+        VStack(spacing: 20) {
+            PowerOrb(name: "Lamp", lights: [Light(state)], size: 112, setPower: setPower)
+                .padding(.top, 12)
 
             VStack(spacing: 4) {
                 Text(state.isOn ? "On" : "Off").font(.title2.bold())

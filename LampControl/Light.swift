@@ -65,15 +65,13 @@ struct LightRings: View {
     let size: CGFloat
     /// How far the outermost ring reaches beyond the control at full brightness.
     let reach: CGFloat
-    /// Replaces the lamps' own colors.
-    var color: Color?
 
     var body: some View {
         let strength = lights.map(\.strength).max() ?? 0
         ZStack {
             ForEach(1..<4) { ring in
                 Circle()
-                    .fill(color.map { AnyShapeStyle($0) } ?? AnyShapeStyle(lights.fill))
+                    .fill(lights.fill)
                     .frame(width: size, height: size)
                     .scaleEffect(1 + 2 * reach * strength * CGFloat(ring) / 3 / size)
                     .opacity(strength > 0 ? 0.17 : 0)
@@ -85,12 +83,11 @@ struct LightRings: View {
     }
 }
 
-/// Switches one or more lamps on and off. Its rings show how bright they are.
+/// Switches one or more lamps on and off.
 struct PowerOrb: View {
     let name: String
     let lights: [Light]
     var size: CGFloat = 64
-    var reach: CGFloat = 13
     /// Turns this on and everything else off. If set, it is offered when the button is held.
     var turnOnOnly: (() -> Void)?
     let setPower: (Bool) -> Void
@@ -117,7 +114,6 @@ struct PowerOrb: View {
             }
         }
         .buttonStyle(PressedScale())
-        .background { LightRings(lights: lights, size: size, reach: reach, color: .blue) }
         .animation(.easeInOut(duration: 0.25), value: lights)
         .sensoryFeedback(.impact, trigger: isOn)
         .accessibilityLabel("\(name), power")
@@ -158,7 +154,7 @@ struct BrightnessBar: View {
             let filled = proxy.size.width * CGFloat(brightness) / 1000
             ZStack(alignment: .leading) {
                 Rectangle()
-                    .fill(lights.fill)
+                    .fill(lights.slantedFill(in: CGSize(width: filled, height: proxy.size.height)))
                     .opacity(isOn ? 0.9 : 0.25)
                     .frame(width: filled)
                 label.foregroundStyle(.primary.opacity(0.75))
@@ -303,19 +299,22 @@ struct GlassCapsule: ButtonStyle {
 }
 
 private extension [Light] {
-    /// The lamps' colors side by side, blending into each other.
-    var fill: LinearGradient {
-        let colors = map(\.color)
-        guard colors.count > 1 else {
-            return LinearGradient(colors: colors + colors, startPoint: .leading, endPoint: .trailing)
-        }
-        // Each lamp keeps an area of its own instead of only a point.
-        let stops = colors.indices.flatMap { index -> [Gradient.Stop] in
-            let width = 1 / CGFloat(colors.count), start = CGFloat(index) * width
-            return [.init(color: colors[index], location: start + width * 0.3),
-                    .init(color: colors[index], location: start + width * 0.7)]
-        }
-        return LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing)
+    /// The lamps' colors side by side, softly blending into each other.
+    var fill: some ShapeStyle { fill(from: .leading, to: .trailing) }
+
+    /// The same at a slant, for an area of this size.
+    func slantedFill(in size: CGSize) -> some ShapeStyle {
+        let angle = Angle.degrees(35).radians
+        let width = Swift.max(size.width, 1), height = Swift.max(size.height, 1)
+        // Just long enough for the outer colors to reach the corners.
+        let length = width * cos(angle) + height * sin(angle)
+        let x = length * cos(angle) / width / 2, y = length * sin(angle) / height / 2
+        return fill(from: UnitPoint(x: 0.5 - x, y: 0.5 - y), to: UnitPoint(x: 0.5 + x, y: 0.5 + y))
+    }
+
+    private func fill(from start: UnitPoint, to end: UnitPoint) -> some ShapeStyle {
+        // The perceptual color space keeps the blend from turning gray.
+        .linearGradient(Gradient(colors: map(\.color)).colorSpace(.perceptual), startPoint: start, endPoint: end)
     }
 }
 
