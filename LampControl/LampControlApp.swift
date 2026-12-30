@@ -3,17 +3,18 @@ import os
 
 @main
 struct LampControlApp: App {
-    @State private var home = LampHome.forLaunch()
-
     var body: some Scene {
         WindowGroup {
-            HomeScreen(home: home)
+            HomeScreen(home: .shared)
         }
     }
 }
 
-private extension LampHome {
-    static func forLaunch() -> LampHome {
+extension LampHome {
+    /// Used by the screens and by Siri, which can start the app without any screen.
+    static let shared = forLaunch()
+
+    private static func forLaunch() -> LampHome {
         #if DEBUG
         if ProcessInfo.processInfo.environment["LAMP_DEMO"] != nil { return .demo() }
         // tools/run_simulator.py passes an import code, which is used but never stored.

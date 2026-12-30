@@ -10,8 +10,9 @@ struct KeychainError: LocalizedError {
     }
 }
 
-/// One secret string in the Keychain. It stays on this device: it is readable only while the
-/// device is unlocked and is not included in iCloud Keychain or moved to another device.
+/// One secret string in the Keychain. It stays on this device: it is not included in iCloud
+/// Keychain or moved to another device. Siri needs it on a locked device too, so it is readable
+/// once the device has been unlocked after a restart.
 struct KeychainItem: Sendable {
     let service: String
     let account: String
@@ -33,7 +34,7 @@ struct KeychainItem: Sendable {
     func write(_ secret: String) throws {
         let values: [CFString: Any] = [
             kSecValueData: Data(secret.utf8),
-            kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+            kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
         ]
         var status = SecItemUpdate(query as CFDictionary, values as CFDictionary)
         if status == errSecItemNotFound {

@@ -4,6 +4,7 @@ import TuyaLAN
 /// What the user has typed while adding or editing a lamp.
 struct LampDraft {
     var name = ""
+    /// The room's ID, or empty.
     var room = ""
     /// May stay empty: the app then searches for the lamp.
     var host = ""
@@ -27,7 +28,7 @@ struct LampDraft {
         guard hostProblem == nil, isKeyValid else { return nil }
         var lamp = original ?? SavedLamp()
         lamp.name = Self.trimmed(name).isEmpty ? "Lamp" : Self.trimmed(name)
-        lamp.room = Self.trimmed(room)
+        lamp.room = room
         lamp.host = address
         lamp.deviceID = Self.trimmed(deviceID)
         return (lamp, trimmedKey.isEmpty ? nil : trimmedKey)

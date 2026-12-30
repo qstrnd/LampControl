@@ -71,10 +71,12 @@ final class LampModel {
 
     /// Finishes sending and closes the connection, so that other apps can reach the lamp.
     func suspend() async {
-        await sending?.value
+        await finishSending()
         guard !Task.isCancelled else { return }
         await lamp?.disconnect()
     }
+
+    func finishSending() async { await sending?.value }
 
     // MARK: - Changing
 

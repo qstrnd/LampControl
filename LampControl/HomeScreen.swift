@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import TuyaLAN
 
@@ -11,6 +12,7 @@ enum Route: Hashable {
 struct HomeScreen: View {
     let home: LampHome
     @State private var isAdding = false
+    @State private var isShowingSettings = false
     @State private var path: [Route] = []
     @Environment(\.scenePhase) private var scenePhase
 
@@ -32,13 +34,7 @@ struct HomeScreen: View {
             .navigationTitle("Lamps")  // not shown, but named by the back button
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(removing: .title)
-            .toolbar {
-                if home.isSearching { ProgressView().accessibilityLabel("Searching for lamps") }
-                if home.rooms.contains(where: \.isOn) {
-                    Button("All Off", action: home.turnAllOff)
-                }
-                Button("Add Lamps", systemImage: "plus") { isAdding = true }
-            }
+            .toolbar { toolbar }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .room(let id):
@@ -52,12 +48,29 @@ struct HomeScreen: View {
             path.removeAll { !routes.contains($0) }  // leaves the screen of a removed lamp or room
         }
         .sheet(isPresented: $isAdding) { AddLampsScreen(home: home) }
+        .sheet(isPresented: $isShowingSettings) { SettingsScreen(home: home) }
+        .onChange(of: home.spokenNames, initial: true) { LampShortcuts.updateAppShortcutParameters() }
         .task(id: scenePhase == .background) {
             if scenePhase == .background {
                 await home.suspend()
             } else {
                 await home.run()
             }
+        }
+    }
+
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        if !home.entries.isEmpty {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
+            }
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            if home.isSearching { ProgressView().accessibilityLabel("Searching for lamps") }
+            if home.rooms.contains(where: \.isOn) {
+                Button("All Off", action: home.turnAllOff)
+            }
+            Button("Add Lamps", systemImage: "plus") { isAdding = true }
         }
     }
 

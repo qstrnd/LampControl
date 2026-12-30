@@ -19,6 +19,13 @@ targets:
     sources: [LampControl]
     dependencies:
       - package: TuyaLAN
+    info:
+      path: LampControl/Info.plist  # written by xcodegen
+      properties:
+        # Other names of the app that Siri understands.
+        INAlternativeAppNames:
+          - INAlternativeAppName: Lamps
+          - INAlternativeAppName: Lamp Control
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.lampcontrol.LampControl

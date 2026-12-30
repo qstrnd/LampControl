@@ -18,7 +18,7 @@ struct KeychainKeys: KeyStoring {
     func deleteKey(for id: String) throws { try item(id).delete() }
 }
 
-/// Keeps the lamps and presets in the user defaults, and the lamps' keys only in the key store.
+/// Keeps the lamps, rooms, presets and commands in the user defaults, and the lamps' keys only in the key store.
 struct LampStore {
     /// Nil keeps the list only as long as the app runs.
     var defaults: UserDefaults? = .standard
@@ -28,6 +28,9 @@ struct LampStore {
 
     private static let lampsKey = "lamps"
     private static let presetsKey = "presets"
+    private static let roomsKey = "rooms"
+    private static let commandsKey = "commands"
+    private static let keysRenewedKey = "keysReadableWhileLocked"
 
     func loadLamps() -> [SavedLamp] {
         if let data = defaults?.data(forKey: Self.lampsKey) {
@@ -48,6 +51,32 @@ struct LampStore {
 
     func savePresets(_ presets: [Preset]) {
         defaults?.set(try? JSONEncoder().encode(presets), forKey: Self.presetsKey)
+    }
+
+    func loadRooms() -> [SavedRoom] { load([SavedRoom].self, Self.roomsKey) ?? [] }
+    func saveRooms(_ rooms: [SavedRoom]) { save(rooms, Self.roomsKey) }
+
+    func loadCommands() -> [LampCommand] { load([LampCommand].self, Self.commandsKey) ?? [] }
+    func saveCommands(_ commands: [LampCommand]) { save(commands, Self.commandsKey) }
+
+    private func load<Value: Decodable>(_ type: Value.Type, _ key: String) -> Value? {
+        defaults?.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    }
+
+    private func save(_ value: some Encodable, _ key: String) {
+        defaults?.set(try? JSONEncoder().encode(value), forKey: key)
+    }
+
+    /// Earlier versions saved keys that can't be read while the device is locked, as Siri needs.
+    /// Writing them again changes that. Does nothing once all have been written.
+    func renewKeys(for lamps: [SavedLamp]) {
+        guard let defaults, !defaults.bool(forKey: Self.keysRenewedKey) else { return }
+        do {
+            for lamp in lamps {
+                if let key = try keys.key(for: lamp.id) { try keys.setKey(key, for: lamp.id) }
+            }
+            defaults.set(true, forKey: Self.keysRenewedKey)
+        } catch {}  // tried again next time
     }
 
     private func migrateLegacyLamp() -> SavedLamp? {

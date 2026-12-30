@@ -7,6 +7,7 @@ struct SavedLamp: Codable, Equatable, Identifiable, Sendable {
     /// Tuya's ID. Empty if a lamp was added by hand without it.
     var deviceID = ""
     var name = ""
+    /// The ID of a `SavedRoom`, or empty.
     var room = ""
     /// The last known IP address. Nil until the lamp has been found.
     var host: String?

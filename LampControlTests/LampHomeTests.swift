@@ -156,6 +156,8 @@ struct LampHomeTests {
         for (name, room) in [("B", "Living Room"), ("X", ""), ("C 10", "Bedroom"), ("C 2", "Bedroom")] {
             try home.update(SavedLamp(name: name, room: room), newKey: Self.leftKey)
         }
+        #expect(home.rooms.map(\.name) == ["Living Room", "Bedroom", "Other"])
+        home.moveRooms(from: [1], to: 0)
         #expect(home.rooms.map(\.name) == ["Bedroom", "Living Room", "Other"])
         #expect(home.rooms[0].entries.map(\.lamp.name) == ["C 2", "C 10"])
     }

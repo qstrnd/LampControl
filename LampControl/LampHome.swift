@@ -1,4 +1,6 @@
+import Foundation
 import Observation
+import SwiftUI
 import TuyaLAN
 
 /// Searches the network for lamps. `NetworkFinder` is the real one; tests use a fake.
@@ -43,6 +45,9 @@ final class LampHome {
     private(set) var entries: [Entry] = []
     /// Shared by all rooms.
     private(set) var presets: [Preset] = []
+    /// In the user's order, including rooms without lamps.
+    private(set) var savedRooms: [SavedRoom] = []
+    private(set) var commands: [LampCommand] = []
     private(set) var isSearching = false
     /// Why the last search could not run, for example without local network access.
     private(set) var searchError: TuyaError?
@@ -52,6 +57,9 @@ final class LampHome {
     @ObservationIgnored private let makeClient: (String, LocalKey) -> any LampControlling
     /// Lamps added while a search is running need another one.
     @ObservationIgnored private var needsSearch = false
+    /// Whether the app is on screen. Otherwise connections are closed after every command.
+    @ObservationIgnored private var isInUse = false
+    @ObservationIgnored private var runningCommands = 0
 
     init(
         store: LampStore = LampStore(),
@@ -63,21 +71,160 @@ final class LampHome {
         self.makeClient = makeClient
         entries = store.loadLamps().map(Entry.init)
         presets = store.loadPresets()
+        savedRooms = store.loadRooms()
+        commands = store.loadCommands()
+        addMissingRooms()
         entries.forEach(connect)
     }
 
-    /// Sorted by name; lamps without a room come last.
+    /// The rooms that have lamps, in the user's order; lamps without a room come last.
     var rooms: [LampRoom] {
-        Dictionary(grouping: entries, by: \.lamp.room)
-            .map { name, entries in
-                LampRoom(name: name, entries: entries.sorted {
+        let lamps = Dictionary(grouping: entries, by: \.lamp.room)
+        return (savedRooms + [SavedRoom(id: "", name: "Other")]).compactMap { room in
+            lamps[room.id].map { entries in
+                LampRoom(room, entries: entries.sorted {
                     $0.lamp.name.localizedStandardCompare($1.lamp.name) == .orderedAscending
                 })
             }
-            .sorted { $1.id.isEmpty || !$0.id.isEmpty && $0.id.localizedStandardCompare($1.id) == .orderedAscending }
+        }
     }
 
     // MARK: - Rooms
+
+    /// Adds or renames a room and puts exactly these lamps in it. Its other lamps are left without a room.
+    func update(_ room: SavedRoom, lamps: Set<SavedLamp.ID>) {
+        if let index = savedRooms.firstIndex(where: { $0.id == room.id }) {
+            savedRooms[index] = room
+        } else {
+            savedRooms.append(room)
+        }
+        for entry in entries {
+            if lamps.contains(entry.id) {
+                entry.lamp.room = room.id
+            } else if entry.lamp.room == room.id {
+                entry.lamp.room = ""
+            }
+        }
+        save()
+    }
+
+    /// Its lamps are kept, without a room.
+    func delete(_ room: SavedRoom) {
+        savedRooms.removeAll { $0.id == room.id }
+        for entry in entries where entry.lamp.room == room.id { entry.lamp.room = "" }
+        for index in commands.indices { commands[index].steps.removeAll { $0.roomID == room.id } }
+        store.saveCommands(commands)
+        save()
+    }
+
+    func moveRooms(from offsets: IndexSet, to destination: Int) {
+        savedRooms.move(fromOffsets: offsets, toOffset: destination)
+        save()
+    }
+
+    /// Siri could not tell two rooms with the same name apart.
+    func isRoomNameTaken(_ name: String, by other: SavedRoom.ID) -> Bool {
+        savedRooms.contains { $0.id != other && $0.name.isSameName(as: name) }
+    }
+
+    /// Before rooms could be edited, lamps contained the name of their room. It became the room's ID.
+    private func addMissingRooms() {
+        let missing = Set(entries.map(\.lamp.room)).subtracting(savedRooms.map(\.id)).subtracting([""])
+        savedRooms += missing.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            .map { SavedRoom(id: $0, name: $0) }
+    }
+
+    /// The room an imported lamp belongs to. Makes a new one if needed.
+    private func roomID(named name: String) -> SavedRoom.ID {
+        if name.isEmpty { return "" }
+        let room = savedRooms.first { $0.name.isSameName(as: name) } ?? savedRooms.first { $0.id == name }
+        if let room { return room.id }
+        savedRooms.append(SavedRoom(id: name, name: name))
+        return name
+    }
+
+    // MARK: - Commands
+
+    /// Adds a command or changes an existing one.
+    func update(_ command: LampCommand) {
+        if let index = commands.firstIndex(where: { $0.id == command.id }) {
+            commands[index] = command
+        } else {
+            commands.append(command)
+        }
+        store.saveCommands(commands)
+    }
+
+    /// A name of this command that another one has already, as Siri could not tell them apart.
+    func takenCommandName(of command: LampCommand) -> String? {
+        let others = commands.filter { $0.id != command.id }.flatMap { [$0.name] + $0.synonyms }
+        return ([command.name] + command.synonyms).first { name in others.contains { $0.isSameName(as: name) } }
+    }
+
+    func delete(_ command: LampCommand) {
+        commands.removeAll { $0.id == command.id }
+        store.saveCommands(commands)
+    }
+
+    func moveCommands(from offsets: IndexSet, to destination: Int) {
+        commands.move(fromOffsets: offsets, toOffset: destination)
+        store.saveCommands(commands)
+    }
+
+    /// Carries out the steps and waits until the lamps have confirmed them. Also works while the app
+    /// is not on screen. Returns the names of lamps that didn't answer.
+    @discardableResult
+    func perform(_ steps: [RoomStep]) async throws -> [String] {
+        runningCommands += 1
+        do {
+            let missing = try await performConnected(steps)
+            await finishCommand()
+            return missing
+        } catch {
+            await finishCommand()
+            throw error
+        }
+    }
+
+    private func finishCommand() async {
+        runningCommands -= 1
+        if !isInUse, runningCommands == 0 { await disconnect() }
+    }
+
+    private func performConnected(_ steps: [RoomStep]) async throws -> [String] {
+        let rooms = rooms
+        let targets = steps.compactMap { step in rooms.first { $0.id == step.roomID }.map { (step: step, room: $0) } }
+        guard !targets.isEmpty else { throw CommandError.nothingToDo }
+        let lamps = targets.flatMap(\.room.entries)
+
+        connectUnconfigured()
+        await refresh(lamps)
+        // A single silent lamp has probably no power, but a silent room may have got new addresses.
+        // Lamps that were never found don't count, or they would delay every command.
+        let isRoomSilent = targets.contains { target in
+            target.room.reachable.isEmpty && target.room.entries.contains { $0.lamp.host != nil }
+        }
+        if isRoomSilent || lamps.allSatisfy({ !$0.model.isReachable }) {
+            await search()
+            while isSearching, !Task.isCancelled { try await Task.sleep(for: .milliseconds(100)) }
+        }
+
+        for (step, room) in targets {
+            room.perform(step, preset: presets.first { $0.id == step.presetID })
+        }
+        for lamp in lamps { await lamp.model.finishSending() }
+        guard lamps.contains(where: \.model.isReachable) else {
+            throw searchError == .localNetworkDenied ? CommandError.noLocalNetwork : .noAnswer
+        }
+        return lamps.filter { $0.lamp.host != nil && !$0.model.isReachable }.map(\.lamp.name)
+    }
+
+    /// Everything Siri has to know by name.
+    var spokenNames: [String] {
+        rooms.map(\.name) + presets.map(\.name) + commands.flatMap { [$0.name] + $0.synonyms }
+    }
+
+    // MARK: - Switching
 
     func turnAllOff() {
         rooms.forEach { $0.setPower(false) }
@@ -109,6 +256,12 @@ final class LampHome {
     func delete(_ preset: Preset) {
         presets.removeAll { $0.id == preset.id }
         store.savePresets(presets)
+        for command in commands.indices {
+            for step in commands[command].steps.indices where commands[command].steps[step].presetID == preset.id {
+                commands[command].steps[step].presetID = nil
+            }
+        }
+        store.saveCommands(commands)
     }
 
     private func change(_ preset: Preset, _ update: (inout Preset) -> Void) {
@@ -121,6 +274,9 @@ final class LampHome {
 
     /// Keeps all lamps current while the app is in use. Searches once at the start if any is missing.
     func run(every interval: Duration = .seconds(10)) async {
+        isInUse = true
+        store.renewKeys(for: entries.map(\.lamp))
+        connectUnconfigured()
         await refresh()
         if entries.contains(where: { !$0.model.isReachable }) { await search() }
         while !Task.isCancelled {
@@ -130,7 +286,9 @@ final class LampHome {
         }
     }
 
-    func refresh() async {
+    func refresh() async { await refresh(entries) }
+
+    private func refresh(_ entries: [Entry]) async {
         await withTaskGroup(of: Void.self) { group in
             for entry in entries where entry.model.isConfigured {
                 group.addTask { await entry.model.refresh() }
@@ -140,6 +298,11 @@ final class LampHome {
 
     /// Closes all connections, so that other apps can reach the lamps.
     func suspend() async {
+        isInUse = false
+        if runningCommands == 0 { await disconnect() }
+    }
+
+    private func disconnect() async {
         for entry in entries { await entry.model.suspend() }
     }
 
@@ -197,6 +360,7 @@ final class LampHome {
     /// Adds new lamps and updates the keys of known ones. Names the user has changed are kept.
     func add(_ lamps: LampImport) throws {
         for new in lamps.lamps {
+            let room = roomID(named: new.room)
             if let entry = entries.first(where: { $0.lamp.deviceID == new.deviceID }) {
                 try store.keys.setKey(new.key, for: entry.id)
                 connect(entry)
@@ -206,9 +370,9 @@ final class LampHome {
                 // Added by hand before: the key shows that it is the same lamp.
                 entry.lamp.deviceID = new.deviceID
                 entry.lamp.name = new.name
-                entry.lamp.room = new.room
+                entry.lamp.room = room
             } else {
-                let lamp = SavedLamp(deviceID: new.deviceID, name: new.name, room: new.room)
+                let lamp = SavedLamp(deviceID: new.deviceID, name: new.name, room: room)
                 try store.keys.setKey(new.key, for: lamp.id)
                 entries.append(Entry(lamp: lamp))
             }
@@ -241,6 +405,8 @@ final class LampHome {
     // MARK: - Helpers
 
     private func save() {
+        addMissingRooms()
+        store.saveRooms(savedRooms)
         store.saveLamps(entries.map(\.lamp))
     }
 
@@ -248,8 +414,20 @@ final class LampHome {
         (try? store.keys.key(for: entry.id)).flatMap { try? LocalKey($0) }
     }
 
+    /// The keys can't be read before the device has been unlocked for the first time.
+    private func connectUnconfigured() {
+        entries.filter { !$0.model.isConfigured }.forEach(connect)
+    }
+
     private func connect(_ entry: Entry) {
         guard let host = entry.lamp.host, let key = key(for: entry) else { return }
         entry.model.connect(to: makeClient(host, key))
+    }
+}
+
+extension String {
+    /// Whether both sound the same to Siri.
+    func isSameName(as other: String) -> Bool {
+        compare(other, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
     }
 }

@@ -26,7 +26,10 @@ struct LampEditor: View {
             Form {
                 Section("Name") {
                     TextField("Name", text: $draft.name)
-                    TextField("Room", text: $draft.room)
+                    Picker("Room", selection: $draft.room) {
+                        Text("None").tag("")
+                        ForEach(home.savedRooms) { Text($0.name).tag($0.id) }
+                    }
                 }
                 Section {
                     SecureField(entry == nil ? "16 characters" : "Saved. Enter a new key to replace it.",

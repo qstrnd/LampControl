@@ -11,6 +11,27 @@ iOS app that controls Tuya floor lamps directly over the LAN (protocol 3.5, no c
 - Debug builds started with the environment variable `LAMP_DEMO=1` show made-up lamps and send nothing.
 - `PHASE1.md`: the lamp's data points, as verified on the real lamp.
 
+## Rooms
+
+Lamps start in the room named in Smart Life ("Bedroom | Lamp Left"). Under **Settings** (the gear), rooms can be
+added, renamed, reordered and deleted, and lamps moved between them.
+
+## Siri
+
+Siri must be set to English. Phrases contain the app's name, "Lamp" (also "Lamps" or "Lamp Control"):
+
+- "Turn on Living Room with Lamp", "Turn off Living Room with Lamp", "Only Living Room with Lamp"
+- "Set Living Room to Sunset with Lamp", with every preset
+- "Dim Living Room with Lamp" (Siri asks for the percentage), "Turn everything off with Lamp"
+- your own commands: "Movie Night with Lamp"
+
+Commands are made under **Settings**. Each has a name, optional other names, an answer, and for every room: leave it,
+turn it off, or turn it on with a preset, a brightness, or both. To leave out the app's name, make a shortcut in the
+Shortcuts app and give it the phrase as its name.
+
+Siri also works while the iPhone is locked, so the keys can be read from the Keychain once the iPhone has been
+unlocked after a restart.
+
 ## Adding lamps
 
 1. Get the keys: run `.venv/bin/python -m tinytuya wizard` in this folder, which writes `devices.json`.

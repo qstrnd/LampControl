@@ -10,12 +10,13 @@ struct LampRoom: Identifiable {
     /// Sorted by name.
     let entries: [LampHome.Entry]
 
-    init(name: String, entries: [LampHome.Entry]) {
-        id = name
+    let name: String
+
+    init(_ room: SavedRoom, entries: [LampHome.Entry]) {
+        id = room.id
+        name = room.name
         self.entries = entries
     }
-
-    var name: String { id.isEmpty ? "Other" : id }
 
     /// The lamps that take part, with their states.
     private var lamps: [(model: LampModel, state: LampState)] {
@@ -59,8 +60,21 @@ struct LampRoom: Identifiable {
         for lamp in lamps { lamp.model.setBrightness(brightness) }
     }
 
-    func apply(_ preset: Preset) {
-        show(lamps.indices.map(preset.tint))
+    /// Keeps the room's brightness if none is given.
+    func apply(_ preset: Preset, brightness: Int? = nil) {
+        show(lamps.indices.map(preset.tint), brightness: brightness)
+    }
+
+    func perform(_ step: RoomStep, preset: Preset?) {
+        if !step.isOn {
+            setPower(false)
+        } else if let preset {
+            apply(preset, brightness: step.brightness)
+        } else if let brightness = step.brightness {
+            setBrightness(brightness)
+        } else {
+            setPower(true)
+        }
     }
 
     /// Gives every lamp the color of the next one.
@@ -85,8 +99,8 @@ struct LampRoom: Identifiable {
         lamps[index].model.setHue(tint.hue, saturation: tint.saturation)
     }
 
-    private func show(_ tints: [Preset.Tint]) {
-        let brightness = brightness
+    private func show(_ tints: [Preset.Tint], brightness: Int? = nil) {
+        let brightness = brightness ?? self.brightness
         for (lamp, tint) in zip(lamps, tints) {
             lamp.model.show(hue: tint.hue, saturation: tint.saturation, brightness: brightness)
         }

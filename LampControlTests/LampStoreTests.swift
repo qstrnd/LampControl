@@ -62,6 +62,37 @@ final class LampStoreTests {
         #expect(store.loadPresets().isEmpty)  // deleted starters stay deleted
     }
 
+    @Test func savesRoomsAndCommands() {
+        let rooms = [SavedRoom(name: "Study"), SavedRoom(id: "Bedroom", name: "Guest Room")]
+        let commands = [LampCommand(name: "Movie", synonyms: ["Film"], reply: "Enjoy", steps: [
+            RoomStep(roomID: "Bedroom", isOn: true, presetID: "sunset", brightness: 300)])]
+        store.saveRooms(rooms)
+        store.saveCommands(commands)
+        #expect(store.loadRooms() == rooms)
+        #expect(store.loadCommands() == commands)
+    }
+
+    @Test func takesOverRoomsThatWereOnlyNames() {
+        store.saveLamps([SavedLamp(name: "A", room: "Living Room"), SavedLamp(name: "B", room: "Bedroom"), SavedLamp(name: "C")])
+        let home = LampHome(store: store)
+        #expect(home.rooms.map(\.name) == ["Bedroom", "Living Room", "Other"])
+        #expect(home.savedRooms.map(\.id) == ["Bedroom", "Living Room"])
+    }
+
+    @Test func keysOfEarlierVersionsBecomeReadableForSiri() throws {
+        let item: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: id, kSecAttrAccount: "lamp-a"]
+        let old: [CFString: Any] = [kSecValueData: Data(key.utf8), kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
+        #expect(SecItemAdd(item.merging(old) { $1 } as CFDictionary, nil) == errSecSuccess)
+
+        store.renewKeys(for: [SavedLamp(id: "a")])
+
+        var result: CFTypeRef?
+        SecItemCopyMatching(item.merging([kSecReturnAttributes: true]) { $1 } as CFDictionary, &result)
+        let attributes = try #require(result as? [CFString: Any])
+        #expect(attributes[kSecAttrAccessible] as? String == kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly as String)
+        #expect(try store.keys.key(for: "a") == key)
+    }
+
     @Test func startsEmpty() {
         #expect(store.loadLamps().isEmpty)
     }
