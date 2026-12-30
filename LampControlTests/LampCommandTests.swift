@@ -86,6 +86,58 @@ struct LampCommandTests {
         await #expect(throws: CommandError.noLocalNetwork) { try await home.perform([RoomStep(roomID: "Bedroom", isOn: true)]) }
     }
 
+    // MARK: - Toggling everything
+
+    @Test func toggleTurnsOnOnlyWhatWasOnLast() async throws {
+        try await home.perform([RoomStep(roomID: "Bedroom", isOn: false)])
+        let off = try await home.performToggle()
+        #expect(off.roomsOn.isEmpty && off.missing.isEmpty)
+        #expect(try await lamp("10.0.0.1").isOn == false)
+
+        let on = try await home.performToggle()
+        #expect(on.roomsOn == ["Living Room"])
+        #expect(try await lamp("10.0.0.1").isOn)
+        #expect(try await lamp("10.0.0.2").isOn)
+        #expect(try await lamp("10.0.0.3").isOn == false)
+    }
+
+    @Test func toggleRemembersSingleLamps() async throws {
+        await home.refresh()
+        let left = try #require(home.entries.first { $0.lamp.name == "TV Left" })
+        left.model.setPower(false)
+        home.lampsOnChanged()
+        home.toggleAll()
+        #expect(!home.isOn)
+        home.toggleAll()
+        #expect(home.lampsOn == [try id("TV Right"), try id("Bed")])
+    }
+
+    @Test func toggleRemembersARoomThatWasTurnedOffByItself() async throws {
+        try await home.perform([RoomStep(roomID: "Living Room", isOn: false)])
+        try await home.perform([RoomStep(roomID: "Bedroom", isOn: false)])
+        #expect(try await home.performToggle().roomsOn == ["Bedroom"])
+    }
+
+    @Test func toggleRemembersLampsTurnedOffByAnotherApp() async throws {
+        await home.refresh()
+        for host in ["10.0.0.1", "10.0.0.2", "10.0.0.3"] { _ = try await network.lamp(at: host)?.setPower(false) }
+        await home.refresh()
+        #expect(!home.isOn)
+        home.toggleAll()
+        #expect(home.lampsOn.count == 3)
+    }
+
+    @Test func toggleTurnsNothingElseOnWhenTheLastLampIsGone() async throws {
+        try await home.perform([RoomStep(roomID: "Living Room", isOn: false)])
+        try await home.perform([RoomStep(roomID: "Bedroom", isOn: false)])
+        await network.remove("10.0.0.3")
+        await #expect(throws: CommandError.noAnswer) { try await home.performToggle() }
+        #expect(!home.canToggleAll)
+        #expect(try await lamp("10.0.0.1").isOn == false)
+        try home.remove(#require(home.entries.first { $0.lamp.name == "Bed" }))
+        #expect(try await home.performToggle().roomsOn == ["Living Room"])
+    }
+
     @Test func recognizesTakenCommandNames() {
         let movie = LampCommand(name: "Movie Night", synonyms: ["Film"])
         home.update(movie)

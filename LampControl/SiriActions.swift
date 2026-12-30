@@ -69,6 +69,21 @@ struct TurnEverythingOffIntent: AppIntent {
     }
 }
 
+struct ToggleLightsIntent: AppIntent {
+    static let title: LocalizedStringResource = "Toggle the Lights"
+    static let description = IntentDescription("Turns everything off. If nothing is on, turns the lamps back on that were on last.")
+
+    @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
+        let (rooms, missing) = try await LampHome.shared.performToggle()
+        let answer = switch rooms.count {
+        case 0: "Everything is off."
+        case 1: "\(rooms[0]) is on."
+        default: "\(rooms.formatted(.list(type: .and))) are on."
+        }
+        return .result(dialog: .answer(answer, missing: missing))
+    }
+}
+
 struct ShowPresetIntent: AppIntent {
     static let title: LocalizedStringResource = "Show Preset"
     static let description = IntentDescription("Shows a preset in a room and keeps the brightness.")
@@ -175,6 +190,12 @@ struct LampShortcuts: AppShortcutsProvider {
             "Turn everything off in \(.applicationName)",
             "Everything off with \(.applicationName)",
         ], shortTitle: "Everything Off", systemImageName: "power")
+        AppShortcut(intent: ToggleLightsIntent(), phrases: [
+            "Toggle the lights with \(.applicationName)",
+            "Toggle the lights in \(.applicationName)",
+            "Toggle \(.applicationName)",
+            "Switch the lights with \(.applicationName)",
+        ], shortTitle: "Toggle", systemImageName: "lightswitch.on")
         AppShortcut(intent: ShowPresetIntent(), phrases: [
             "Set \(\.$choice) with \(.applicationName)",
             "Set \(\.$choice) in \(.applicationName)",

@@ -104,7 +104,7 @@ struct SettingsScreen: View {
     }
 
     private func examples(for room: String) -> [String] {
-        ["Turn on \(room)", "Only \(room)", "Dim \(room)", "Turn everything off"]
+        ["Turn on \(room)", "Only \(room)", "Dim \(room)", "Turn everything off", "Toggle the lights"]
             + home.presets.prefix(1).map { "Set \(room) to \($0.name)" }
     }
 }

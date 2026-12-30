@@ -50,6 +50,7 @@ struct HomeScreen: View {
         .sheet(isPresented: $isAdding) { AddLampsScreen(home: home) }
         .sheet(isPresented: $isShowingSettings) { SettingsScreen(home: home) }
         .onChange(of: home.spokenNames, initial: true) { LampShortcuts.updateAppShortcutParameters() }
+        .onChange(of: home.lampsOn) { home.lampsOnChanged() }
         .task(id: scenePhase == .background) {
             if scenePhase == .background {
                 await home.suspend()
@@ -67,10 +68,16 @@ struct HomeScreen: View {
         }
         ToolbarItemGroup(placement: .primaryAction) {
             if home.isSearching { ProgressView().accessibilityLabel("Searching for lamps") }
-            if home.rooms.contains(where: \.isOn) {
-                Button("All Off", action: home.turnAllOff)
-            }
             Button("Add Lamps", systemImage: "plus") { isAdding = true }
+        }
+        if home.canToggleAll {
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+            ToolbarItem(placement: .primaryAction) {
+                Toggle("All Rooms", systemImage: "power", isOn: Binding(get: { home.isOn }, set: { _ in home.toggleAll() }))
+                    .tint(.blue)
+                    .sensoryFeedback(.impact, trigger: home.isOn)
+                    .accessibilityHint("Turns everything off, or the lamps that were on last back on.")
+            }
         }
     }
 

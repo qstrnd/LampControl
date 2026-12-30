@@ -60,6 +60,9 @@ final class LampHome {
     /// Whether the app is on screen. Otherwise connections are closed after every command.
     @ObservationIgnored private var isInUse = false
     @ObservationIgnored private var runningCommands = 0
+    @ObservationIgnored private var runningRefreshes = 0
+    /// The lamps that were on when any was last on. `toggleAll` turns these on again.
+    @ObservationIgnored private var lastOn: Set<SavedLamp.ID> = []
 
     init(
         store: LampStore = LampStore(),
@@ -73,6 +76,7 @@ final class LampHome {
         presets = store.loadPresets()
         savedRooms = store.loadRooms()
         commands = store.loadCommands()
+        lastOn = store.loadLastOn()
         addMissingRooms()
         entries.forEach(connect)
     }
@@ -175,9 +179,38 @@ final class LampHome {
     /// is not on screen. Returns the names of lamps that didn't answer.
     @discardableResult
     func perform(_ steps: [RoomStep]) async throws -> [String] {
+        let rooms = rooms
+        let targets = steps.compactMap { step in rooms.first { $0.id == step.roomID }.map { (step: step, room: $0) } }
+        return try await perform(in: targets.map(\.room)) {
+            for (step, room) in targets {
+                room.perform(step, preset: presets.first { $0.id == step.presetID })
+            }
+            return targets.flatMap(\.room.entries)
+        }
+    }
+
+    /// Like `toggleAll`, but also works while the app is not on screen. Returns the rooms that were
+    /// turned on, none if everything was turned off, and the names of lamps that didn't answer.
+    func performToggle() async throws -> (roomsOn: [String], missing: [String]) {
+        var roomsOn: [String] = []
+        let missing = try await perform(in: rooms) {
+            guard !isOn else {
+                turnAllOff()
+                return entries
+            }
+            let lamps = lampsToTurnOn
+            roomsOn = rooms.filter { room in room.entries.contains { lamp in lamps.contains { $0 === lamp } } }.map(\.name)
+            lamps.forEach { $0.model.setPower(true) }
+            return lamps
+        }
+        return (roomsOn, missing)
+    }
+
+    /// Connects to the rooms' lamps, then runs `change`, which returns the lamps it is about.
+    private func perform(in rooms: [LampRoom], change: () -> [Entry]) async throws -> [String] {
         runningCommands += 1
         do {
-            let missing = try await performConnected(steps)
+            let missing = try await performConnected(in: rooms, change: change)
             await finishCommand()
             return missing
         } catch {
@@ -191,32 +224,30 @@ final class LampHome {
         if !isInUse, runningCommands == 0 { await disconnect() }
     }
 
-    private func performConnected(_ steps: [RoomStep]) async throws -> [String] {
-        let rooms = rooms
-        let targets = steps.compactMap { step in rooms.first { $0.id == step.roomID }.map { (step: step, room: $0) } }
-        guard !targets.isEmpty else { throw CommandError.nothingToDo }
-        let lamps = targets.flatMap(\.room.entries)
+    private func performConnected(in rooms: [LampRoom], change: () -> [Entry]) async throws -> [String] {
+        guard !rooms.isEmpty else { throw CommandError.nothingToDo }
+        let lamps = rooms.flatMap(\.entries)
 
         connectUnconfigured()
         await refresh(lamps)
         // A single silent lamp has probably no power, but a silent room may have got new addresses.
         // Lamps that were never found don't count, or they would delay every command.
-        let isRoomSilent = targets.contains { target in
-            target.room.reachable.isEmpty && target.room.entries.contains { $0.lamp.host != nil }
+        let isRoomSilent = rooms.contains { room in
+            room.reachable.isEmpty && room.entries.contains { $0.lamp.host != nil }
         }
         if isRoomSilent || lamps.allSatisfy({ !$0.model.isReachable }) {
             await search()
             while isSearching, !Task.isCancelled { try await Task.sleep(for: .milliseconds(100)) }
         }
 
-        for (step, room) in targets {
-            room.perform(step, preset: presets.first { $0.id == step.presetID })
-        }
-        for lamp in lamps { await lamp.model.finishSending() }
-        guard lamps.contains(where: \.model.isReachable) else {
+        rememberLampsOn()
+        let changed = change()
+        rememberLampsOn()
+        for lamp in changed { await lamp.model.finishSending() }
+        guard changed.contains(where: \.model.isReachable) else {
             throw searchError == .localNetworkDenied ? CommandError.noLocalNetwork : .noAnswer
         }
-        return lamps.filter { $0.lamp.host != nil && !$0.model.isReachable }.map(\.lamp.name)
+        return changed.filter { $0.lamp.host != nil && !$0.model.isReachable }.map(\.lamp.name)
     }
 
     /// Everything Siri has to know by name.
@@ -225,6 +256,45 @@ final class LampHome {
     }
 
     // MARK: - Switching
+
+    /// The lamps that are on. Those that can't be reached don't count.
+    var lampsOn: Set<SavedLamp.ID> {
+        Set(entries.filter { $0.model.isReachable && $0.model.state?.isOn == true }.map(\.id))
+    }
+
+    var isOn: Bool { !lampsOn.isEmpty }
+
+    /// Whether `toggleAll` has any lamp to switch.
+    var canToggleAll: Bool { isOn || lampsToTurnOn.contains(where: \.model.isReachable) }
+
+    /// Turns everything off, or if nothing is on, the lamps that were on last. All others stay off.
+    func toggleAll() {
+        if isOn {
+            rememberLampsOn()
+            turnAllOff()
+        } else {
+            for lamp in lampsToTurnOn where lamp.model.isReachable { lamp.model.setPower(true) }
+        }
+    }
+
+    /// All lamps, if none is known to have been on.
+    private var lampsToTurnOn: [Entry] {
+        let last = entries.filter { lastOn.contains($0.id) }
+        return last.isEmpty ? entries : last
+    }
+
+    /// To be called after lamps were switched on the screen.
+    func lampsOnChanged() {
+        // While reading, lamps that were all turned off by another app seem to go off one after another.
+        if runningRefreshes == 0 { rememberLampsOn() }
+    }
+
+    private func rememberLampsOn() {
+        let lamps = lampsOn
+        guard !lamps.isEmpty, lamps != lastOn else { return }
+        lastOn = lamps
+        store.saveLastOn(lamps)
+    }
 
     func turnAllOff() {
         rooms.forEach { $0.setPower(false) }
@@ -289,6 +359,11 @@ final class LampHome {
     func refresh() async { await refresh(entries) }
 
     private func refresh(_ entries: [Entry]) async {
+        runningRefreshes += 1
+        defer {
+            runningRefreshes -= 1
+            lampsOnChanged()
+        }
         await withTaskGroup(of: Void.self) { group in
             for entry in entries where entry.model.isConfigured {
                 group.addTask { await entry.model.refresh() }

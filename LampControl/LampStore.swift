@@ -30,6 +30,7 @@ struct LampStore {
     private static let presetsKey = "presets"
     private static let roomsKey = "rooms"
     private static let commandsKey = "commands"
+    private static let lastOnKey = "lastOn"
     private static let keysRenewedKey = "keysReadableWhileLocked"
 
     func loadLamps() -> [SavedLamp] {
@@ -58,6 +59,10 @@ struct LampStore {
 
     func loadCommands() -> [LampCommand] { load([LampCommand].self, Self.commandsKey) ?? [] }
     func saveCommands(_ commands: [LampCommand]) { save(commands, Self.commandsKey) }
+
+    /// The lamps that were on most recently.
+    func loadLastOn() -> Set<SavedLamp.ID> { load(Set<SavedLamp.ID>.self, Self.lastOnKey) ?? [] }
+    func saveLastOn(_ lamps: Set<SavedLamp.ID>) { save(lamps, Self.lastOnKey) }
 
     private func load<Value: Decodable>(_ type: Value.Type, _ key: String) -> Value? {
         defaults?.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }

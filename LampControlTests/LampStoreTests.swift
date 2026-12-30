@@ -29,6 +29,12 @@ final class LampStoreTests {
         #expect(!String(decoding: stored, as: UTF8.self).contains(key))
     }
 
+    @Test func remembersTheLampsThatWereOn() {
+        #expect(store.loadLastOn().isEmpty)
+        store.saveLastOn(["a", "b"])
+        #expect(store.loadLastOn() == ["a", "b"])
+    }
+
     @Test func keysAreSeparateReplaceableAndDeletable() throws {
         try store.keys.setKey(key, for: "a")
         try store.keys.setKey("another-16b-key!", for: "b")
