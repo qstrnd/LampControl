@@ -42,6 +42,8 @@ struct LampRoom: Identifiable {
         lamps.map { Preset.Tint($0.state.shownColor) }
     }
 
+    var lights: [Light] { lamps.map { Light($0.state) } }
+
     func isShowing(_ preset: Preset) -> Bool {
         lamps.allSatisfy(\.state.isOn) && preset.matches(tints)
     }

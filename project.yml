@@ -3,7 +3,7 @@ name: LampControl
 options:
   bundleIdPrefix: dev.lampcontrol
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "26.0"  # Liquid Glass
 settings:
   base:
     SWIFT_VERSION: "6.0"

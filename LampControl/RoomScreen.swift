@@ -7,6 +7,7 @@ struct RoomScreen: View {
     let room: LampRoom
     @State private var naming: Naming?
     @State private var name = ""
+    @ScaledMetric(relativeTo: .caption) private var bubbleWidth: CGFloat = 72
 
     /// What the entered name is for.
     private enum Naming {
@@ -19,12 +20,13 @@ struct RoomScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 if !room.reachable.isEmpty {
-                    colors.card()
+                    colors
                     section("Presets") {
-                        presets.card()
+                        presets
                         Text("Shared by all rooms. Touch and hold a preset to rename, change or delete it.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                            .padding(.top, 8)
                             .padding(.horizontal, 16)
                     }
                 }
@@ -41,16 +43,20 @@ struct RoomScreen: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .card()
+                    .glassCard()
                 }
             }
             .padding(16)
         }
-        .background(Color(.systemGroupedBackground))
+        .background { LitBackground(lights: room.lights) }
         .navigationTitle(room.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !room.reachable.isEmpty { RoomSwitch(room: room).padding(.horizontal, 6) }
+            if !room.reachable.isEmpty {
+                Toggle("Power", systemImage: "power", isOn: Binding(get: { room.isOn }, set: room.setPower))
+                    .tint(.primary)
+                    .sensoryFeedback(.impact, trigger: room.isOn)
+            }
         }
         .refreshable {
             await home.refresh()
@@ -79,16 +85,18 @@ struct RoomScreen: View {
     private var colors: some View {
         VStack(spacing: 20) {
             ColorWheel(handles: handles) { room.setTint($1, at: $0) }
-                .frame(maxWidth: 260)
                 .opacity(room.isOn ? 1 : 0.35)
-            HStack {
+                .background { LightRings(lights: room.lights, size: 260, reach: 52) }
+                .frame(width: 260)
+                .padding(.vertical, 44)
+            HStack(spacing: 12) {
                 if room.reachable.count > 1 {
                     Button("Swap", systemImage: "arrow.left.arrow.right", action: room.swapColors)
                 }
                 Button("Surprise Me", systemImage: "shuffle", action: room.surprise)
             }
-            .buttonStyle(.bordered)
-            BrightnessSlider(brightness: room.brightness, onChange: room.setBrightness)
+            .buttonStyle(GlassCapsule())
+            BrightnessBar(brightness: room.brightness, lights: room.lights, isGlass: true, onChange: room.setBrightness)
         }
         .frame(maxWidth: .infinity)
     }
@@ -102,10 +110,10 @@ struct RoomScreen: View {
     }
 
     private var presets: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), alignment: .leading)], alignment: .leading, spacing: 10) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: bubbleWidth), alignment: .top)], spacing: 16) {
             ForEach(home.presets) { preset in
-                PresetButton(preset: preset, room: room)
-                    .contentShape(.contextMenuPreview, .capsule)
+                PresetBubble(preset: preset, room: room)
+                    .contentShape(.contextMenuPreview, .rect(cornerRadius: 20))
                     .contextMenu {
                         Button("Rename", systemImage: "pencil") { ask(.rename(preset), suggestion: preset.name) }
                         Button("Use Current Colors", systemImage: "paintpalette") { home.update(preset, from: room) }
@@ -113,10 +121,19 @@ struct RoomScreen: View {
                     }
             }
             if !home.presets.contains(where: { $0.matches(room.tints) }) {
-                Button("Save Colors", systemImage: "plus") { ask(.new, suggestion: "") }
-                    .font(.subheadline)
-                    .buttonStyle(.borderless)
-                    .padding(.vertical, 9)
+                Button { ask(.new, suggestion: "") } label: {
+                    VStack(spacing: 8) {
+                        Image(systemName: "plus")
+                            .font(.title3.weight(.semibold))
+                            .frame(width: 48, height: 48)
+                            .glassEffect(in: .circle)
+                            .padding(5)
+                        Text("Save").font(.caption)
+                    }
+                    .frame(width: bubbleWidth)
+                }
+                .buttonStyle(PressedScale())
+                .accessibilityLabel("Save Colors")
             }
         }
     }
@@ -147,6 +164,7 @@ private struct LampRow: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: "lamp.floor.fill")
+                .font(.system(size: 17))
                 .foregroundStyle(isOn ? .black.opacity(0.7) : .secondary)
                 .frame(width: 40, height: 40)
                 .background(isOn ? AnyShapeStyle(light) : AnyShapeStyle(.quaternary), in: .circle)

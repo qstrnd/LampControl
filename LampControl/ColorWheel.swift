@@ -18,7 +18,7 @@ struct ColorWheel: View {
     private static let hues = stride(from: 0.0, through: 1.0, by: 1.0 / 12).map {
         Color(hue: $0, saturation: 1, brightness: 1)
     }
-    private static let thumbSize: CGFloat = 34
+    private static let thumbSize: CGFloat = 46
 
     var body: some View {
         GeometryReader { proxy in
@@ -60,12 +60,14 @@ struct ColorWheel: View {
     }
 
     private func thumb(_ handle: Handle) -> some View {
-        Circle()
-            .fill(Color(handle.tint))
-            .stroke(.white, lineWidth: 3)
-            .shadow(radius: 3)
-            .overlay { Text(handle.initial).font(.footnote.bold()).foregroundStyle(.black.opacity(0.75)) }
-            .frame(width: Self.thumbSize, height: Self.thumbSize)
+        Text(handle.initial)
+            .font(.system(size: 16, weight: .bold))
+            .foregroundStyle(.black.opacity(0.75))
+            .frame(width: Self.thumbSize - 10, height: Self.thumbSize - 10)
+            .background(Color(handle.tint), in: .circle)
+            .padding(5)
+            .glassEffect(.regular, in: .circle)
+            .shadow(color: .black.opacity(0.25), radius: 5, y: 2)
     }
 
     /// The handle to drag from `point`; of two at the same place, the one on top.

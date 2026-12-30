@@ -8,6 +8,7 @@ iOS app that controls Tuya floor lamps directly over the LAN (protocol 3.5, no c
 - `tools/`: Python scripts. `import_code.py` shows the QR code that adds all lamps to the app;
   `generate_vectors.py` rewrites the package's test data; `run_simulator.py` starts the debug app with
   the lamps from `devices.json`, without storing their keys.
+- Debug builds started with the environment variable `LAMP_DEMO=1` show made-up lamps and send nothing.
 - `PHASE1.md`: the lamp's data points, as verified on the real lamp.
 
 ## Adding lamps

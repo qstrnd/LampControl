@@ -165,6 +165,12 @@ struct ColorWheelTests {
         #expect(ColorWheel.selection(at: point, radius: 100) == Preset.Tint(hue: hue, saturation: saturation))
     }
 
+    @Test func brightnessBarMovesFromWhereItIs() {
+        #expect(BrightnessBar.brightness(from: 300, dragged: 0.25) == 550)
+        #expect(BrightnessBar.brightness(from: 300, dragged: -0.9) == 10)
+        #expect(BrightnessBar.brightness(from: 300, dragged: 2) == 1000)
+    }
+
     @Test func dragsTheNearestHandle() {
         let tints = [Preset.Tint(hue: 0, saturation: 1000), Preset.Tint(hue: 180, saturation: 1000)]
         #expect(ColorWheel.nearest(to: CGPoint(x: 160, y: 90), of: tints, radius: 100) == 0)

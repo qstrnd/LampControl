@@ -65,15 +65,15 @@ struct HomeScreen: View {
 
     private var rooms: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: 20) {
                 if home.searchError == .localNetworkDenied {
-                    LocalNetworkNotice().card()
+                    LocalNetworkNotice().glassCard()
                 }
                 ForEach(home.rooms) { RoomCard(home: home, room: $0) }
             }
             .padding(16)
         }
-        .background(Color(.systemGroupedBackground))
+        .background { LitBackground(lights: home.rooms.flatMap(\.lights)) }
         .refreshable {
             await home.refresh()
             await home.search()
@@ -86,108 +86,55 @@ private struct RoomCard: View {
     let room: LampRoom
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 18) {
+                if !room.reachable.isEmpty {
+                    PowerOrb(name: room.name, lights: room.lights, setPower: room.setPower)
+                }
                 NavigationLink(value: Route.room(room.id)) {
-                    HStack(spacing: 12) {
-                        RoomLight(room: room)
+                    HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) {
-                                Text(room.name).font(.title3.bold())
-                                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
-                            }
+                            Text(room.name).font(.title2.bold())
                             Text(room.status(isSearching: home.isSearching))
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.body.weight(.semibold)).foregroundStyle(.secondary)
                     }
                     .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressedScale())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(room.name)
                 .accessibilityValue(room.status(isSearching: home.isSearching))
                 .accessibilityAddTraits(.isButton)
-                if !room.reachable.isEmpty { RoomSwitch(room: room) }
             }
             if !room.reachable.isEmpty {
-                BrightnessSlider(brightness: room.brightness, showsTitle: false, onChange: room.setBrightness)
+                BrightnessBar(brightness: room.brightness, lights: room.lights, onChange: room.setBrightness)
                 ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach(home.presets) { PresetButton(preset: $0, room: room) }
+                    HStack(spacing: 6) {
+                        ForEach(home.presets) { PresetBubble(preset: $0, room: room) }
                     }
                 }
                 .scrollIndicators(.hidden)
-                .contentMargins(.horizontal, 16, for: .scrollContent)
-                .padding(.horizontal, -16)  // scrolls up to the card's edges
+                .contentMargins(.horizontal, 12, for: .scrollContent)
+                .padding(.horizontal, -18)  // scrolls up to the card's edges
                 if home.rooms.count > 1 {
-                    Button("Only \(room.name)") { home.turnOnOnly(room) }
-                        .frame(maxWidth: .infinity)
-                        .buttonStyle(.bordered)
-                        .accessibilityHint("Turns this room on and all others off")
-                }
-            }
-        }
-        .card()
-    }
-}
-
-/// The lamps of a room side by side, in the colors they shine in.
-struct RoomLight: View {
-    let room: LampRoom
-
-    var body: some View {
-        HStack(spacing: 5) {
-            ForEach(room.reachable) { entry in
-                if let state = entry.model.state {
-                    Capsule()
-                        .fill(state.isOn ? AnyShapeStyle(Color(state.shownColor)) : AnyShapeStyle(.quaternary))
-                        .stroke(.quaternary)
-                        .frame(width: 12, height: 48)
-                }
-            }
-        }
-        .animation(.easeInOut(duration: 0.25), value: room.isOn)
-        .accessibilityHidden(true)
-    }
-}
-
-struct RoomSwitch: View {
-    let room: LampRoom
-
-    var body: some View {
-        Toggle(room.name, isOn: Binding(get: { room.isOn }, set: room.setPower))
-            .labelsHidden()
-            .toggleStyle(.switch)  // a toolbar would show a button
-            .sensoryFeedback(.impact, trigger: room.isOn)
-    }
-}
-
-struct PresetButton: View {
-    let preset: Preset
-    let room: LampRoom
-
-    var body: some View {
-        let isShown = room.isShowing(preset)
-        Button { room.apply(preset) } label: {
-            HStack(spacing: 8) {
-                HStack(spacing: -6) {
-                    ForEach(preset.tints.indices, id: \.self) { index in
-                        Circle()
-                            .fill(Color(preset.tints[index]))
-                            .stroke(.gray.opacity(0.5))
-                            .frame(width: 18, height: 18)
+                    Button { home.turnOnOnly(room) } label: {
+                        Text("Only \(room.name)")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 13)
+                            .background(.primary.opacity(0.08), in: .capsule)
+                            .contentShape(.capsule)
                     }
+                    .buttonStyle(PressedScale())
+                    .accessibilityHint("Turns this room on and all others off")
                 }
-                Text(preset.name).font(.subheadline).lineLimit(1)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .background(.quaternary.opacity(0.6), in: .capsule)
-            .overlay { Capsule().strokeBorder(isShown ? AnyShapeStyle(.primary) : AnyShapeStyle(.clear), lineWidth: 2) }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isShown ? .isSelected : [])
+        .glassCard()
+        .clipShape(.rect(cornerRadius: 32))
     }
 }
 
@@ -199,14 +146,6 @@ extension LampRoom {
         }
         if isSearching { return "Searching…" }
         return entries.contains { $0.model.isConfigured && $0.model.error == nil } ? "Connecting…" : "Not found"
-    }
-}
-
-extension View {
-    func card() -> some View {
-        padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
     }
 }
 

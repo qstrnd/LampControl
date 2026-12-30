@@ -56,13 +56,14 @@ private struct LampControls: View {
                 if let error = model.error {
                     ErrorBanner(error: error, retry: retry)
                 }
-                LampHeader(state: state) { model.setPower(!state.isOn) }
+                LampHeader(state: state, setPower: model.setPower)
                 Group {
                     ColorWheel(handles: [.init(tint: .init(state.shownColor), name: "Color")]) {
                         model.setHue($1.hue, saturation: $1.saturation)
                     }
                         .frame(maxWidth: 300)
-                    BrightnessSlider(brightness: state.brightness, onChange: model.setBrightness)
+                    BrightnessBar(
+                        brightness: state.brightness, lights: [Light(state)], isGlass: true, onChange: model.setBrightness)
                 }
                 .disabled(!state.isOn)
                 .opacity(state.isOn ? 1 : 0.35)
@@ -71,6 +72,7 @@ private struct LampControls: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .background { LitBackground(lights: [Light(state)]) }
         .animation(.easeInOut(duration: 0.25), value: state.isOn)
         .animation(.default, value: model.error)
     }
@@ -79,23 +81,12 @@ private struct LampControls: View {
 /// Shows the light and what the lamp is doing, and switches it on and off.
 private struct LampHeader: View {
     let state: LampState
-    let toggle: () -> Void
+    let setPower: (Bool) -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
-            Button(action: toggle) {
-                Image(systemName: "power")
-                    .font(.system(size: 34, weight: .semibold))
-                    .foregroundStyle(state.isOn ? .black.opacity(0.75) : .secondary)
-                    .frame(width: 104, height: 104)
-                    .background(state.isOn ? AnyShapeStyle(light) : AnyShapeStyle(.quaternary), in: .circle)
-                    .shadow(color: state.isOn ? light.opacity(glow) : .clear, radius: 36)
-            }
-            .buttonStyle(.plain)
-            .sensoryFeedback(.impact, trigger: state.isOn)
-            .accessibilityLabel("Power")
-            .accessibilityValue(state.isOn ? "On" : "Off")
-            .accessibilityAddTraits(.isToggle)
+        VStack(spacing: 44) {
+            PowerOrb(name: "Lamp", lights: [Light(state)], size: 112, reach: 44, setPower: setPower)
+                .padding(.top, 36)
 
             VStack(spacing: 4) {
                 Text(state.isOn ? "On" : "Off").font(.title2.bold())
@@ -106,9 +97,6 @@ private struct LampHeader: View {
         }
     }
 
-    private var light: Color { Color(state.shownColor) }
-    private var glow: Double { 0.25 + 0.65 * Double(state.brightness) / 1000 }
-
     private var detail: String {
         guard state.isOn else { return "Tap to turn on" }
         return switch state.mode {
@@ -116,43 +104,6 @@ private struct LampHeader: View {
         case .color: "\(state.brightness.asPercent) brightness"
         case .scene: "Playing a scene. Choosing a color stops it."
         case .music: "Following music. Choosing a color stops it."
-        }
-    }
-}
-
-struct BrightnessSlider: View {
-    let brightness: Int
-    var showsTitle = true
-    let onChange: (Int) -> Void
-
-    var body: some View {
-        VStack(spacing: 8) {
-            if showsTitle {
-                HStack {
-                    Text("Brightness").font(.headline)
-                    Spacer()
-                    Text(brightness.asPercent).monospacedDigit().foregroundStyle(.secondary)
-                }
-                .accessibilityHidden(true)
-            }
-            Slider(
-                value: Binding(get: { Double(brightness) }, set: { onChange(Int($0.rounded())) }),
-                in: Double(LampClient.minimumBrightness)...1000
-            ) {
-                Text("Brightness")
-            } minimumValueLabel: {
-                Image(systemName: "sun.min").accessibilityHidden(true)
-            } maximumValueLabel: {
-                Image(systemName: "sun.max").accessibilityHidden(true)
-            }
-            .accessibilityRepresentation {
-                Slider(
-                    value: Binding(get: { (Double(brightness) / 10).rounded() }, set: { onChange(Int(($0 * 10).rounded())) }),
-                    in: Double(LampClient.minimumBrightness) / 10...100, step: 5
-                ) {
-                    Text("Brightness in percent")
-                }
-            }
         }
     }
 }
@@ -168,6 +119,6 @@ private struct ErrorBanner: View {
             Button("Retry", action: retry).font(.subheadline.bold())
         }
         .padding(14)
-        .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 14))
+        .glassEffect(in: .rect(cornerRadius: 20))
     }
 }
