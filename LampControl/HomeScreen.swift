@@ -29,7 +29,9 @@ struct HomeScreen: View {
                     rooms
                 }
             }
-            .navigationTitle("Lamps")
+            .navigationTitle("Lamps")  // not shown, but named by the back button
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(removing: .title)
             .toolbar {
                 if home.isSearching { ProgressView().accessibilityLabel("Searching for lamps") }
                 if home.rooms.contains(where: \.isOn) {
