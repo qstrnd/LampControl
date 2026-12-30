@@ -23,6 +23,7 @@
 		5A79E60D5F689AC3166CCD72 /* LampControls.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 48EBBE3AB15ABC22E9ACB9C9 /* LampControls.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5D4884DCFBD22F9BC9F40D12 /* AddLampsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D6685B7B987CB6369141777 /* AddLampsScreen.swift */; };
 		5EC57BF4BCB9D09132B83C1A /* TuyaLAN in Frameworks */ = {isa = PBXBuildFile; productRef = 5E52B75AF611ADB2EC6AA2EC /* TuyaLAN */; };
+		5F077016C7DB2E097BC28B04 /* Mood.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6981C60E2692CBBD3C81EFEA /* Mood.swift */; };
 		64F618CFA07A6D97EA012B30 /* LampHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 078F4A09943193CFBEB822E2 /* LampHome.swift */; };
 		6679A330C49F670D4C5A3801 /* CommandEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6306CA1E84228CF6504A720 /* CommandEditor.swift */; };
 		6BAE193FD1DF202E37DC7DDA /* LampControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4949A298D21B97709D79A3 /* LampControls.swift */; };
@@ -98,6 +99,7 @@
 		60366C927188E3806B7DDD83 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		61562A640579FBE2AF332F29 /* Light.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Light.swift; sourceTree = "<group>"; };
 		63ABAF747450F4ACE8558220 /* LampScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampScreen.swift; sourceTree = "<group>"; };
+		6981C60E2692CBBD3C81EFEA /* Mood.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mood.swift; sourceTree = "<group>"; };
 		6F30B7423A0747455F436FDC /* Preset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preset.swift; sourceTree = "<group>"; };
 		73880ACB02C49F67E089F4D0 /* SavedLamp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedLamp.swift; sourceTree = "<group>"; };
 		74E6BEAA6133B92D91F98620 /* LampStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampStoreTests.swift; sourceTree = "<group>"; };
@@ -219,6 +221,7 @@
 				63ABAF747450F4ACE8558220 /* LampScreen.swift */,
 				40208924B0EE4FC057E5D870 /* LampStore.swift */,
 				61562A640579FBE2AF332F29 /* Light.swift */,
+				6981C60E2692CBBD3C81EFEA /* Mood.swift */,
 				6F30B7423A0747455F436FDC /* Preset.swift */,
 				8416614C9684786151CC4F82 /* PrivacyInfo.xcprivacy */,
 				FFD82E683D7DF942EFFD3736 /* RoomEditor.swift */,
@@ -396,6 +399,7 @@
 				BB239627CA94137C07888434 /* LampScreen.swift in Sources */,
 				10BD03D4CAEC7C7ED22A1DB8 /* LampStore.swift in Sources */,
 				D169D4ACEED751CC90EF59D8 /* Light.swift in Sources */,
+				5F077016C7DB2E097BC28B04 /* Mood.swift in Sources */,
 				564A8E342D8BD84F122AD99A /* Preset.swift in Sources */,
 				DD6D4CD490BB16D582AE795D /* RoomEditor.swift in Sources */,
 				A30466BBC1FA2FC8B8B14229 /* RoomScreen.swift in Sources */,
@@ -483,7 +487,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = C8ZP5CBZNS;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -584,7 +588,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = C8ZP5CBZNS;
 				ENABLE_NS_ASSERTIONS = NO;

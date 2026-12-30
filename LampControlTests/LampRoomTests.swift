@@ -119,8 +119,18 @@ struct LampRoomTests {
         #expect(home.presets == Preset.starters)
     }
 
-    @Test func surpriseGivesDifferentColors() {
-        for _ in 0..<50 { #expect(Set(Preset.surprise(count: 2).map(\.hue)).count == 2) }
+    @Test(arguments: Mood.allCases) func moodsGiveDifferentColors(mood: Mood) {
+        for count in 1...6 {
+            for _ in 0..<50 {
+                let tints = mood.tints(count: count)
+                #expect(Set(tints.map(\.hue)).count == count)
+                #expect(tints.allSatisfy { (0...360).contains($0.hue) && (500...1000).contains($0.saturation) })
+            }
+        }
+    }
+
+    @Test func relaxingStaysWarm() {
+        for _ in 0..<50 { #expect(Mood.relaxing.tints(count: 4).allSatisfy { (5...48).contains($0.hue) }) }
     }
 
     @Test func presetMatching() {

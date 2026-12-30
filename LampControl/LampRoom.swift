@@ -84,8 +84,9 @@ struct LampRoom: Identifiable {
         show(Array(tints[1...] + tints[..<1]))
     }
 
-    func surprise() {
-        show(Preset.surprise(count: lamps.count))
+    /// Shows random colors.
+    func surprise(_ mood: Mood) {
+        show(mood.tints(count: lamps.count))
     }
 
     /// Changes one of the `reachable` lamps; the room's others are turned on with it.

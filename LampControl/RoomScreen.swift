@@ -89,16 +89,25 @@ struct RoomScreen: View {
                 .background { LightRings(lights: room.lights, size: 260, reach: 52) }
                 .frame(width: 260)
                 .padding(.vertical, 44)
-            HStack(spacing: 12) {
-                if room.reachable.count > 1 {
-                    Button("Swap", systemImage: "arrow.left.arrow.right", action: room.swapColors)
+                .overlay(alignment: .bottomTrailing) {
+                    if room.reachable.count > 1 { swapButton.offset(x: 38, y: -14) }
                 }
-                Button("Surprise Me", systemImage: "shuffle", action: room.surprise)
-            }
-            .buttonStyle(GlassCapsule())
+            SurpriseCard(room: room)
             BrightnessBar(brightness: room.brightness, lights: room.lights, isGlass: true, onChange: room.setBrightness)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var swapButton: some View {
+        Button(action: room.swapColors) {
+            Image(systemName: "arrow.left.arrow.right")
+                .font(.system(size: 17, weight: .semibold))
+                .frame(width: 48, height: 48)
+                .contentShape(.circle)
+                .glassEffect(.regular.interactive(), in: .circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Swap Colors")
     }
 
     private var handles: [ColorWheel.Handle] {
@@ -153,6 +162,62 @@ struct RoomScreen: View {
         case .new: home.addPreset(named: name.isEmpty ? "My Colors" : name, from: room)
         case .rename(let preset): if !name.isEmpty { home.rename(preset, to: name) }
         }
+    }
+}
+
+/// Random colors: a button, and the moods it can keep to.
+private struct SurpriseCard: View {
+    let room: LampRoom
+    /// Shared by all rooms and kept for the next launch.
+    @AppStorage("mood") private var chosen = Mood.anything
+    @ScaledMetric(relativeTo: .caption) private var moodWidth: CGFloat = 76
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Button { room.surprise(chosen) } label: {
+                Label("Surprise Me", systemImage: "shuffle")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Color(.label).opacity(0.09), in: .capsule)
+                    .contentShape(.capsule)
+            }
+            .buttonStyle(PressedScale())
+            .accessibilityValue(chosen.name)
+            .padding(.horizontal, 14)
+            ScrollView(.horizontal) {
+                HStack(spacing: 4) { ForEach(Mood.allCases, content: button) }
+            }
+            .scrollIndicators(.hidden)
+            .contentMargins(.horizontal, 8, for: .scrollContent)
+        }
+        .padding(.vertical, 14)
+        .clipShape(.rect(cornerRadius: 32))
+        .glassEffect(in: .rect(cornerRadius: 32))
+    }
+
+    /// Shows new colors with every tap.
+    private func button(_ mood: Mood) -> some View {
+        let colors = (mood.sample + mood.sample.prefix(1)).map { Color($0) }
+        return Button {
+            chosen = mood
+            room.surprise(mood)
+        } label: {
+            VStack(spacing: 6) {
+                Circle()
+                    .fill(AngularGradient(colors: colors, center: .center))
+                    .frame(width: 32, height: 32)
+                    .padding(5)
+                    .overlay { if mood == chosen { Circle().strokeBorder(.primary, lineWidth: 2) } }
+                Text(mood.name)
+                    .font(.caption.weight(mood == chosen ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(width: moodWidth)
+            .contentShape(.rect)
+        }
+        .buttonStyle(PressedScale())
+        .accessibilityAddTraits(mood == chosen ? .isSelected : [])
     }
 }
 

@@ -284,20 +284,6 @@ struct PressedScale: ButtonStyle {
     }
 }
 
-/// Used instead of the system's `.glass` style, whose buttons take touches meant for a menu above them.
-struct GlassCapsule: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.subheadline.weight(.semibold))
-            .padding(.horizontal, 20)
-            .padding(.vertical, 13)
-            .contentShape(.capsule)
-            .glassEffect(in: .capsule)
-            .scaleEffect(configuration.isPressed ? 0.93 : 1)
-            .animation(.spring(duration: 0.25), value: configuration.isPressed)
-    }
-}
-
 private extension [Light] {
     /// The lamps' colors side by side, softly blending into each other.
     var fill: some ShapeStyle { fill(from: .leading, to: .trailing) }

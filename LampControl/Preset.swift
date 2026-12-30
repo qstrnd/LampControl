@@ -51,10 +51,4 @@ struct Preset: Codable, Equatable, Identifiable, Sendable {
         Preset(id: "lagoon", name: "Lagoon", tints: [Tint(hue: 180, saturation: 850), Tint(hue: 245, saturation: 800)]),
         Preset(id: "berry", name: "Berry", tints: [Tint(hue: 350, saturation: 900), Tint(hue: 275, saturation: 800)]),
     ]
-
-    /// A random color for every lamp, spread so that they go together but clearly differ.
-    static func surprise(count: Int) -> [Tint] {
-        let start = Int.random(in: 0..<360), step = [35, 60, 150].randomElement()!
-        return (0..<count).map { Tint(hue: (start + $0 * step) % 360, saturation: .random(in: 700...1000)) }
-    }
 }
