@@ -39,9 +39,13 @@ struct Preset: Codable, Equatable, Identifiable, Sendable {
             .sorted { ($0.hue, $0.saturation) < ($1.hue, $1.saturation) }
     }
 
+    /// Like a warm light bulb.
+    static let evening = Preset(id: "evening", name: "Evening", tints: [Tint(hue: 34, saturation: 650)])
+
     /// What a new installation starts with.
     static let starters = [
-        Preset(id: "white", name: "White", tints: [Tint(hue: 0, saturation: 0)]),
+        Preset(id: "white", name: "Daylight", tints: [Tint(hue: 0, saturation: 0)]),
+        evening,
         Preset(id: "sunset", name: "Sunset", tints: [Tint(hue: 25, saturation: 950), Tint(hue: 330, saturation: 750)]),
         Preset(id: "candle", name: "Candle", tints: [Tint(hue: 28, saturation: 800), Tint(hue: 12, saturation: 950)]),
         Preset(id: "lagoon", name: "Lagoon", tints: [Tint(hue: 180, saturation: 850), Tint(hue: 245, saturation: 800)]),

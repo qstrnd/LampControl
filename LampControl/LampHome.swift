@@ -62,7 +62,7 @@ final class LampHome {
     @ObservationIgnored private var runningCommands = 0
     @ObservationIgnored private var runningRefreshes = 0
     /// The lamps that were on when any was last on. `toggleAll` turns these on again.
-    @ObservationIgnored private var lastOn: Set<SavedLamp.ID> = []
+    private var lastOn: Set<SavedLamp.ID> = []
 
     init(
         store: LampStore = LampStore(),
@@ -199,7 +199,7 @@ final class LampHome {
                 return entries
             }
             let lamps = lampsToTurnOn
-            roomsOn = rooms.filter { room in room.entries.contains { lamp in lamps.contains { $0 === lamp } } }.map(\.name)
+            roomsOn = roomsToTurnOn
             lamps.forEach { $0.model.setPower(true) }
             return lamps
         }
@@ -275,6 +275,12 @@ final class LampHome {
         } else {
             for lamp in lampsToTurnOn where lamp.model.isReachable { lamp.model.setPower(true) }
         }
+    }
+
+    /// The names of the rooms `toggleAll` turns on when nothing is on.
+    var roomsToTurnOn: [String] {
+        let lamps = Set(lampsToTurnOn.map(\.id))
+        return rooms.filter { $0.entries.contains { lamps.contains($0.id) } }.map(\.name)
     }
 
     /// All lamps, if none is known to have been on.

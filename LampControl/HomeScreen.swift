@@ -70,15 +70,6 @@ struct HomeScreen: View {
             if home.isSearching { ProgressView().accessibilityLabel("Searching for lamps") }
             Button("Add Lamps", systemImage: "plus") { isAdding = true }
         }
-        if home.canToggleAll {
-            ToolbarSpacer(.fixed, placement: .primaryAction)
-            ToolbarItem(placement: .primaryAction) {
-                Toggle("All Rooms", systemImage: "power", isOn: Binding(get: { home.isOn }, set: { _ in home.toggleAll() }))
-                    .tint(.blue)
-                    .sensoryFeedback(.impact, trigger: home.isOn)
-                    .accessibilityHint("Turns everything off, or the lamps that were on last back on.")
-            }
-        }
     }
 
     private var routes: Set<Route> {
@@ -95,11 +86,44 @@ struct HomeScreen: View {
             }
             .padding(16)
         }
+        .safeAreaBar(edge: .bottom) {
+            if home.canToggleAll { AllRoomsButton(home: home).padding(.vertical, 8) }
+        }
         .background { LitBackground(lights: home.rooms.flatMap(\.lights)) }
         .refreshable {
             await home.refresh()
             await home.search()
         }
+    }
+}
+
+/// Turns everything off, or the lamps that were on last back on. Says which of the two it will do.
+private struct AllRoomsButton: View {
+    let home: LampHome
+
+    var body: some View {
+        Button(action: home.toggleAll) {
+            Label(title, systemImage: "power")
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .contentTransition(.opacity)
+                .foregroundStyle(home.isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                .padding(.horizontal, 28)
+                .frame(minWidth: 200, minHeight: 56)
+                .contentShape(.capsule)
+                .glassEffect(home.isOn ? .regular.tint(.blue).interactive() : .regular.interactive(), in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .animation(.easeInOut(duration: 0.25), value: home.isOn)
+        .sensoryFeedback(.impact, trigger: home.isOn)
+        .padding(.horizontal, 16)
+    }
+
+    private var title: String {
+        if home.isOn { return "Turn All Off" }
+        let rooms = home.roomsToTurnOn
+        return rooms.count == 1 ? "Turn On \(rooms[0])" : "Turn On \(rooms.count) Rooms"
     }
 }
 

@@ -68,6 +68,16 @@ final class LampStoreTests {
         #expect(store.loadPresets().isEmpty)  // deleted starters stay deleted
     }
 
+    @Test func addsTheEveningPresetOnceToThoseOfEarlierVersions() throws {
+        let defaults = try #require(store.defaults)
+        let mine = Preset(name: "Mine", tints: [Preset.Tint(hue: 10, saturation: 900)])
+        let old = [mine, Preset(id: "white", name: "White", tints: [Preset.Tint(hue: 0, saturation: 0)])]
+        defaults.set(try JSONEncoder().encode(old), forKey: "presets")
+        #expect(store.loadPresets().map(\.name) == ["Mine", "Daylight", "Evening"])
+        store.savePresets([mine])
+        #expect(store.loadPresets() == [mine])
+    }
+
     @Test func savesRoomsAndCommands() {
         let rooms = [SavedRoom(name: "Study"), SavedRoom(id: "Bedroom", name: "Guest Room")]
         let commands = [LampCommand(name: "Movie", synonyms: ["Film"], reply: "Enjoy", steps: [

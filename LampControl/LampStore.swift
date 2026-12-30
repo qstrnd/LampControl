@@ -28,6 +28,7 @@ struct LampStore {
 
     private static let lampsKey = "lamps"
     private static let presetsKey = "presets"
+    private static let eveningAddedKey = "eveningPresetAdded"
     private static let roomsKey = "rooms"
     private static let commandsKey = "commands"
     private static let lastOnKey = "lastOn"
@@ -47,11 +48,23 @@ struct LampStore {
     func loadPresets() -> [Preset] {
         guard let data = defaults?.data(forKey: Self.presetsKey),
               let presets = try? JSONDecoder().decode([Preset].self, from: data) else { return Preset.starters }
-        return presets.filter { !$0.tints.isEmpty }
+        return addEvening(to: presets.filter { !$0.tints.isEmpty })
+    }
+
+    /// Earlier versions had no "Evening", and called "Daylight" "White". Done only once, so that it can be deleted.
+    private func addEvening(to saved: [Preset]) -> [Preset] {
+        guard let defaults, !defaults.bool(forKey: Self.eveningAddedKey) else { return saved }
+        var presets = saved
+        let white = presets.firstIndex { $0.id == "white" }
+        if let white, presets[white].name == "White" { presets[white].name = "Daylight" }
+        presets.insert(.evening, at: white.map { $0 + 1 } ?? 0)
+        savePresets(presets)
+        return presets
     }
 
     func savePresets(_ presets: [Preset]) {
         defaults?.set(try? JSONEncoder().encode(presets), forKey: Self.presetsKey)
+        defaults?.set(true, forKey: Self.eveningAddedKey)
     }
 
     func loadRooms() -> [SavedRoom] { load([SavedRoom].self, Self.roomsKey) ?? [] }

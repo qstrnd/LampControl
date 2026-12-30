@@ -24,7 +24,7 @@ Siri must be set to English. Phrases contain the app's name, "Lamp" (also "Lamps
 - "Set Living Room to Sunset with Lamp", with every preset
 - "Dim Living Room with Lamp" (Siri asks for the percentage), "Turn everything off with Lamp"
 - "Toggle the lights with Lamp" turns everything off or, if nothing is on, the lamps back on that were on last,
-  like the power button at the top of the app
+  like the button at the bottom of the home screen
 - your own commands: "Movie Night with Lamp"
 
 Commands are made under **Settings**. Each has a name, optional other names, an answer, and for every room: leave it,
