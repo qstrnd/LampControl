@@ -34,6 +34,10 @@ Only tested with the Lanmonlily RGBICW floor lamp. Others may work if they use T
 SwiftUI and a separate Swift package for the protocol, without third-party dependencies.
 [How it is built](docs/development.md)
 
+## License
+
+[MIT](LICENSE)
+
 ---
 
 Lamp Control is an independent project. It is not made, supported or approved by Tuya or Smart Life, whose names belong
