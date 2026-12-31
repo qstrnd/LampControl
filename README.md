@@ -3,9 +3,9 @@
 <p align="center">An unofficial iPhone app that controls Tuya / Smart Life Wi-Fi lamps<br>directly over your local network, without the cloud.</p>
 
 <p align="center">
-  <img src="docs/images/home.webp" width="250" alt="Home screen with two rooms, their brightness and presets">
-  <img src="docs/images/gradient.webp" width="250" alt="A room with two lamps showing a gradient from orange to pink">
-  <img src="docs/images/color-wheel.webp" width="250" alt="Choosing a gradient's colors on the color wheel, in dark mode">
+  <img src="docs/images/home.webp" width="31%" alt="Home screen with two rooms, their brightness and presets">
+  <img src="docs/images/gradient.webp" width="31%" alt="A room with two lamps showing a gradient from orange to pink">
+  <img src="docs/images/color-wheel.webp" width="31%" alt="Choosing a gradient's colors on the color wheel, in dark mode">
 </p>
 
 ## Features
