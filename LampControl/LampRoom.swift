@@ -39,14 +39,21 @@ struct LampRoom: Identifiable {
     }
 
     /// What the reachable lamps show, or would show when on.
-    var tints: [Preset.Tint] {
-        lamps.map { Preset.Tint($0.state.shownColor) }
+    var looks: [Look] { lamps.map { Look($0.state) } }
+
+    /// The most that any of the lamps does.
+    var kind: Look.Kind {
+        let kinds = looks.map(\.kind)
+        return kinds.contains(.moving) ? .moving : kinds.contains(.gradient) ? .gradient : .solid
     }
+
+    /// Whether all lamps show the same colors.
+    var isUniform: Bool { looks.allSatisfy { $0.tints == looks[0].tints } }
 
     var lights: [Light] { lamps.map { Light($0.state) } }
 
     func isShowing(_ preset: Preset) -> Bool {
-        lamps.allSatisfy(\.state.isOn) && preset.matches(tints)
+        lamps.allSatisfy(\.state.isOn) && preset.matches(looks)
     }
 
     // MARK: - Changing
@@ -62,7 +69,7 @@ struct LampRoom: Identifiable {
 
     /// Keeps the room's brightness if none is given.
     func apply(_ preset: Preset, brightness: Int? = nil) {
-        show(lamps.indices.map(preset.tint), brightness: brightness)
+        show(lamps.indices.map(preset.look), brightness: brightness)
     }
 
     func perform(_ step: RoomStep, preset: Preset?) {
@@ -77,34 +84,88 @@ struct LampRoom: Identifiable {
         }
     }
 
-    /// Gives every lamp the color of the next one.
-    func swapColors() {
-        let tints = tints
-        guard tints.count > 1 else { return }
-        show(Array(tints[1...] + tints[..<1]))
+    /// Single colors move on to the next lamp; gradients are turned upside down, on the lamps at `indices`.
+    func swapColors(at indices: [Int]) {
+        guard kind == .solid else { return change(at: indices) { $0.tints.reverse() } }
+        let looks = looks
+        guard looks.count > 1 else { return }
+        show(Array(looks[1...] + looks[..<1]))
     }
 
-    /// Shows random colors.
+    /// Shows random colors of the kind the room shows already. Lamps with the same gradient get the same one again.
     func surprise(_ mood: Mood) {
-        show(mood.tints(count: lamps.count))
+        let looks = looks, isUniform = isUniform
+        guard kind != .solid else { return show(mood.tints(count: looks.count).map { Look([$0]) }) }
+        func random(like look: Look) -> Look { Look(mood.tints(count: max(look.tints.count, 2)), speed: look.speed) }
+        let shared = looks.first.map(random)
+        show(looks.map { look in isUniform ? shared ?? look : random(like: look) })
     }
 
-    /// Changes one of the `reachable` lamps; the room's others are turned on with it.
-    func setTint(_ tint: Preset.Tint, at index: Int) {
-        var tints = tints
-        guard tints.indices.contains(index) else { return }
-        guard lamps.allSatisfy(\.state.isOn) else {
-            tints[index] = tint
-            return show(tints)
+    /// Changes one color of the lamps at these indices among the `reachable` ones.
+    func setTint(_ tint: Preset.Tint, point: Int = 0, at indices: [Int]) {
+        change(at: indices) { if $0.tints.indices.contains(point) { $0.tints[point] = tint } }
+    }
+
+    /// Puts a color between the last two, so that the gradient looks almost the same at first.
+    func addTint(at indices: [Int]) {
+        change(at: indices) { look in
+            let count = look.tints.count
+            guard (2..<Look.maximumTints).contains(count) else { return }
+            look.tints.insert(look.tints[count - 2].blended(with: look.tints[count - 1], part: 0.5), at: count - 1)
         }
-        lamps[index].model.setHue(tint.hue, saturation: tint.saturation)
     }
 
-    private func show(_ tints: [Preset.Tint], brightness: Int? = nil) {
+    func removeTint(_ point: Int, at indices: [Int]) {
+        change(at: indices) { if $0.tints.count > 2, $0.tints.indices.contains(point) { $0.tints.remove(at: point) } }
+    }
+
+    /// All moving lamps have the same speed.
+    func setSpeed(_ speed: Int) {
+        change(at: Array(looks.indices)) { if $0.kind == .moving { $0.speed = speed } }
+    }
+
+    /// Gives all lamps the look of the first.
+    func unify() {
+        let looks = looks
+        guard let first = looks.first else { return }
+        show(looks.map { _ in first })
+    }
+
+    /// Keeps the colors as far as possible: single colors become one gradient on all lamps, and the other way around.
+    func setKind(_ kind: Look.Kind) {
+        let looks = looks
+        guard looks.contains(where: { $0.kind != kind }) else { return }
+        let speed = kind == .moving ? looks.compactMap(\.speed).first ?? Look.usualSpeed : nil
+        if kind == .solid {
+            show(looks.enumerated().map { index, look in Look([look.tints[isUniform ? index % look.tints.count : 0]]) })
+        } else if self.kind == .solid {
+            var tints: [Preset.Tint] = []
+            for look in looks where !tints.contains(look.tints[0]) { tints.append(look.tints[0]) }
+            show(looks.map { _ in Look(Self.gradient(of: tints), speed: speed) })
+        } else {
+            show(looks.map { Look($0.kind == .solid ? Self.gradient(of: $0.tints) : $0.tints, speed: speed) })
+        }
+    }
+
+    /// At most as many as a gradient can have, and a second one next to a single color.
+    private static func gradient(of tints: [Preset.Tint]) -> [Preset.Tint] {
+        guard tints.count == 1 else { return Array(tints.prefix(Look.maximumTints)) }
+        return tints + [Preset.Tint(hue: (tints[0].hue + 300) % 360, saturation: max(tints[0].saturation, 700))]
+    }
+
+    /// If any lamp of the room is off, all are turned on.
+    private func change(at indices: [Int], _ update: (inout Look) -> Void) {
+        var looks = looks
+        for index in indices where looks.indices.contains(index) { update(&looks[index]) }
+        guard lamps.allSatisfy(\.state.isOn) else { return show(looks) }
+        for index in indices where looks.indices.contains(index) {
+            lamps[index].model.show(looks[index], brightness: lamps[index].state.brightness)
+        }
+    }
+
+    private func show(_ looks: [Look], brightness: Int? = nil) {
         let brightness = brightness ?? self.brightness
-        for (lamp, tint) in zip(lamps, tints) {
-            lamp.model.show(hue: tint.hue, saturation: tint.saturation, brightness: brightness)
-        }
+        for (lamp, look) in zip(lamps, looks) { lamp.model.show(look, brightness: brightness) }
     }
 
     // MARK: - Names

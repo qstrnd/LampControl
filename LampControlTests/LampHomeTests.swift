@@ -45,6 +45,7 @@ struct FakeClient: LampControlling {
     func status() async throws -> LampState { try await lamp.status() }
     func setPower(_ isOn: Bool) async throws -> LampState { try await lamp.setPower(isOn) }
     func setColor(_ color: LampColor) async throws -> LampState { try await lamp.setColor(color) }
+    func setGradient(_ gradient: LampGradient) async throws -> LampState { try await lamp.setGradient(gradient) }
     func disconnect() async {}
 }
 

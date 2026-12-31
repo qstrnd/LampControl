@@ -84,38 +84,11 @@ struct RoomScreen: View {
 
     private var colors: some View {
         VStack(spacing: 20) {
-            ColorWheel(handles: handles) { room.setTint($1, at: $0) }
-                .opacity(room.isOn ? 1 : 0.35)
-                .background { LightRings(lights: room.lights, size: 260, reach: 52) }
-                .frame(width: 260)
-                .padding(.vertical, 44)
-                .overlay(alignment: .bottomTrailing) {
-                    if room.reachable.count > 1 { swapButton.offset(x: 38, y: -14) }
-                }
-            SurpriseCard(room: room)
+            LightEditor(room: room)
             BrightnessBar(brightness: room.brightness, lights: room.lights, isGlass: true, onChange: room.setBrightness)
+            SurpriseCard(room: room)
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private var swapButton: some View {
-        Button(action: room.swapColors) {
-            Image(systemName: "arrow.left.arrow.right")
-                .font(.system(size: 17, weight: .semibold))
-                .frame(width: 48, height: 48)
-                .contentShape(.circle)
-                .glassEffect(.regular.interactive(), in: .circle)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Swap Colors")
-    }
-
-    private var handles: [ColorWheel.Handle] {
-        let names = room.reachable.map(\.lamp.name)
-        let initials = LampRoom.initials(names)
-        return zip(room.tints, names.indices).map { tint, index in
-            ColorWheel.Handle(tint: tint, name: names[index], initial: names.count > 1 ? initials[index] : "")
-        }
     }
 
     private var presets: some View {
@@ -129,7 +102,7 @@ struct RoomScreen: View {
                         Button("Delete", systemImage: "trash", role: .destructive) { home.delete(preset) }
                     }
             }
-            if !home.presets.contains(where: { $0.matches(room.tints) }) {
+            if !home.presets.contains(where: { $0.matches(room.looks) }) {
                 Button { ask(.new, suggestion: "") } label: {
                     VStack(spacing: 8) {
                         Image(systemName: "plus")
@@ -232,7 +205,7 @@ private struct LampRow: View {
                 .font(.system(size: 17))
                 .foregroundStyle(isOn ? .black.opacity(0.7) : .secondary)
                 .frame(width: 40, height: 40)
-                .background(isOn ? AnyShapeStyle(light) : AnyShapeStyle(.quaternary), in: .circle)
+                .background(isOn ? light : AnyShapeStyle(.quaternary), in: .circle)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.lamp.name)
@@ -256,7 +229,7 @@ private struct LampRow: View {
     }
 
     private var isOn: Bool { entry.model.isReachable && entry.model.state?.isOn == true }
-    private var light: Color { entry.model.state.map { Color($0.shownColor) } ?? .clear }
+    private var light: AnyShapeStyle { entry.model.state.map { AnyShapeStyle(Look($0).fill()) } ?? AnyShapeStyle(.clear) }
 
     private var status: String {
         if entry.model.isReachable, let state = entry.model.state {

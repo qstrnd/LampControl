@@ -359,8 +359,8 @@ final class LampHome {
     }
 
     func addPreset(named name: String, from room: LampRoom) {
-        guard !room.tints.isEmpty else { return }
-        presets.append(Preset(name: name, tints: room.tints))
+        guard !room.looks.isEmpty else { return }
+        presets.append(Preset(name: name, looks: room.looks))
         store.savePresets(presets)
     }
 
@@ -370,8 +370,8 @@ final class LampHome {
 
     /// Replaces the preset's colors with the ones the room shows.
     func update(_ preset: Preset, from room: LampRoom) {
-        guard !room.tints.isEmpty else { return }
-        change(preset) { $0.tints = room.tints }
+        guard !room.looks.isEmpty else { return }
+        change(preset) { $0.looks = room.looks }
     }
 
     func delete(_ preset: Preset) {

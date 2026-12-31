@@ -4,18 +4,18 @@ import TuyaLAN
 /// What a lamp gives off. The app's look is built from this: the lamps light up the screen, and glass
 /// controls on top pick up their colors.
 struct Light: Equatable {
-    var tint: Preset.Tint
+    /// More than one if the lamp shows a gradient.
+    var tints: [Preset.Tint]
     var isOn: Bool
     /// 0...1000.
     var brightness: Int
 
     init(_ state: LampState) {
-        tint = Preset.Tint(state.shownColor)
+        tints = Look(state).tints
         isOn = state.isOn
         brightness = state.brightness
     }
 
-    var color: Color { Color(tint) }
     /// How strongly it shows. Even a dimmed lamp stays visible.
     var strength: Double { isOn ? 0.35 + 0.65 * Double(brightness) / 1000 : 0 }
 }
@@ -30,20 +30,29 @@ struct LitBackground: View {
         UnitPoint(x: 0.05, y: 0.12), UnitPoint(x: 0.95, y: 0.3), UnitPoint(x: 0.1, y: 0.62), UnitPoint(x: 0.9, y: 0.88),
     ]
 
+    /// Every color of the lamps if there are few, so that a gradient shows on the page. Otherwise one for each lamp.
+    private var glows: [(tint: Preset.Tint, strength: Double)] {
+        let all = lights.flatMap { light in light.tints.map { ($0, light.strength) } }
+        if all.count <= Self.sources.count, lights.count == 1 { return all }
+        return lights.enumerated().map { ($1.tints[$0 % $1.tints.count], $1.strength) }
+    }
+
     var body: some View {
+        let glows = glows
         GeometryReader { proxy in
             let radius = max(proxy.size.width, proxy.size.height) * 0.55
             ZStack {
                 colorScheme == .dark ? Color.black : Color(.systemGroupedBackground)
-                ForEach(lights.indices, id: \.self) { index in
+                ForEach(glows.indices, id: \.self) { index in
+                    let color = Color(glows[index].tint)
                     let source = Self.sources[index % Self.sources.count]
                     Circle()
                         .fill(RadialGradient(
-                            colors: [lights[index].color, lights[index].color.opacity(0)],
+                            colors: [color, color.opacity(0)],
                             center: .center, startRadius: 0, endRadius: radius))
                         .frame(width: radius * 2, height: radius * 2)
                         .position(x: proxy.size.width * source.x, y: proxy.size.height * source.y)
-                        .opacity(lights[index].strength * glow(of: lights[index]))
+                        .opacity(glows[index].strength * glow(of: glows[index].tint))
                 }
             }
         }
@@ -53,33 +62,8 @@ struct LitBackground: View {
     }
 
     /// In dark mode, pale light is held back so that white text stays readable on it.
-    private func glow(of light: Light) -> Double {
-        colorScheme == .dark ? 0.25 + 0.3 * Double(light.tint.saturation) / 1000 : 0.5
-    }
-}
-
-/// Rings of light around a round control. They reach further the brighter the lamps are.
-struct LightRings: View {
-    let lights: [Light]
-    /// Diameter of the control.
-    let size: CGFloat
-    /// How far the outermost ring reaches beyond the control at full brightness.
-    let reach: CGFloat
-
-    var body: some View {
-        let strength = lights.map(\.strength).max() ?? 0
-        ZStack {
-            ForEach(1..<4) { ring in
-                Circle()
-                    .fill(lights.fill)
-                    .frame(width: size, height: size)
-                    .scaleEffect(1 + 2 * reach * strength * CGFloat(ring) / 3 / size)
-                    .opacity(strength > 0 ? 0.17 : 0)
-            }
-        }
-        .animation(.spring(duration: 0.5), value: lights)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    private func glow(of tint: Preset.Tint) -> Double {
+        colorScheme == .dark ? 0.25 + 0.3 * Double(tint.saturation) / 1000 : 0.5
     }
 }
 
@@ -251,12 +235,20 @@ struct PresetBubble: View {
 
     var body: some View {
         let isShown = room.isShowing(preset)
+        // A gradient that is the same on all lamps is drawn once.
+        let looks = preset.looks.allSatisfy { $0 == preset.looks[0] } ? Array(preset.looks.prefix(1)) : preset.looks
         Button { home.apply(preset, in: room) } label: {
             VStack(spacing: 8) {
                 HStack(spacing: 0) {
-                    ForEach(preset.tints.indices, id: \.self) { Color(preset.tints[$0]) }
+                    ForEach(looks.indices, id: \.self) { Rectangle().fill(looks[$0].fill()) }
                 }
                 .clipShape(.circle)
+                .overlay {
+                    if looks.contains(where: { $0.kind == .moving }) {
+                        Image(systemName: "wind").font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.45), radius: 2)
+                    }
+                }
                 .overlay { Circle().strokeBorder(.primary.opacity(0.12)) }
                 .frame(width: 48, height: 48)
                 .padding(5)
@@ -286,10 +278,7 @@ struct PressedScale: ButtonStyle {
 }
 
 private extension [Light] {
-    /// The lamps' colors side by side, softly blending into each other.
-    var fill: some ShapeStyle { fill(from: .leading, to: .trailing) }
-
-    /// The same at a slant, for an area of this size.
+    /// The lamps' colors side by side, softly blending into each other, at a slant for an area of this size.
     func slantedFill(in size: CGSize) -> some ShapeStyle {
         let angle = Angle.degrees(35).radians
         let width = Swift.max(size.width, 1), height = Swift.max(size.height, 1)
@@ -299,9 +288,15 @@ private extension [Light] {
         return fill(from: UnitPoint(x: 0.5 - x, y: 0.5 - y), to: UnitPoint(x: 0.5 + x, y: 0.5 + y))
     }
 
+    /// Once if they are the same on all lamps.
+    private var colors: [Color] {
+        let isUniform = allSatisfy { $0.tints == self[0].tints }
+        return (isUniform ? Array(prefix(1)) : self).flatMap(\.tints).map { Color($0) }
+    }
+
     private func fill(from start: UnitPoint, to end: UnitPoint) -> some ShapeStyle {
         // The perceptual color space keeps the blend from turning gray.
-        .linearGradient(Gradient(colors: map(\.color)).colorSpace(.perceptual), startPoint: start, endPoint: end)
+        .linearGradient(Gradient(colors: colors).colorSpace(.perceptual), startPoint: start, endPoint: end)
     }
 }
 

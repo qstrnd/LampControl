@@ -20,6 +20,13 @@ added, renamed, reordered and deleted, and lamps moved between them.
 Every room shows the presets used most in it first; Siri and commands count too. The order changes only while the app
 is not on screen. **Most Used First** in the settings turns this off.
 
+## Gradients
+
+Under **Gradient** and **Moving**, a lamp shows two or three colors that blend into each other. The link between the lamps
+gives all of them the same gradient, or each its own. The lamps blend and move the colors themselves, so this also works
+while the app is closed. They don't report gradients: the app shows the one it sent last until a lamp reports another
+color or mode, so a gradient made in another app is not recognized.
+
 ## Siri
 
 Siri must be set to English. Phrases contain the app's name, "Lamp Control" (also "Lamp" or "Lamps"):

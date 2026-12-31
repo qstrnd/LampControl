@@ -80,6 +80,21 @@ final class LampStoreTests {
         #expect(room.reachable.isEmpty && !second.isOn)
     }
 
+    @Test func readsPresetsSavedBeforeGradientsAndAddsTheNewOnes() throws {
+        let defaults = try #require(store.defaults)
+        let old = #"[{"id":"x","name":"Sunset","tints":[{"hue":25,"saturation":950},{"hue":330,"saturation":750}]}]"#
+        defaults.set(Data(old.utf8), forKey: "presets")
+        defaults.set(true, forKey: "startersUpdated")
+        let presets = store.loadPresets()
+        #expect(presets[0] == Preset(id: "x", name: "Sunset", tints: [.init(hue: 25, saturation: 950), .init(hue: 330, saturation: 750)]))
+        #expect(presets.dropFirst().map(\.name) == ["Sunset Gradient", "Afterglow", "Lagoon", "Aurora"])
+        #expect(presets.dropFirst().map(\.looks) == Preset.gradients.map(\.looks))
+
+        #expect(store.loadPresets() == presets)
+        store.savePresets(Array(presets.prefix(2)))  // deleted ones don't come back
+        #expect(store.loadPresets() == Array(presets.prefix(2)))
+    }
+
     @Test func sortsPresetsByUseInEachRoom() async throws {
         let network = FakeNetwork()
         func launch() -> LampHome {
@@ -129,12 +144,15 @@ final class LampStoreTests {
         #expect(store.loadPresets().isEmpty)  // deleted starters stay deleted
     }
 
+    /// Added at the end, after the user's own.
+    private let gradients = Preset.gradients.map(\.name)
+
     @Test func updatesThePresetsOfTheFirstVersionOnce() throws {
         let defaults = try #require(store.defaults)
         let mine = Preset(name: "Mine", tints: [Preset.Tint(hue: 10, saturation: 900)])
         let old = [mine, Preset(id: "white", name: "White", tints: [Preset.Tint(hue: 0, saturation: 0)])]
         defaults.set(try JSONEncoder().encode(old), forKey: "presets")
-        #expect(store.loadPresets().map(\.name) == ["Mine", "Daylight", "Evening", "Lavender", "Citrus", "Neon", "Ember"])
+        #expect(store.loadPresets().map(\.name) == ["Mine", "Daylight", "Evening", "Lavender", "Citrus", "Neon", "Ember"] + gradients)
         store.savePresets([mine])
         #expect(store.loadPresets() == [mine])
     }
@@ -149,8 +167,9 @@ final class LampStoreTests {
         }
         let kept = Array(Preset.starters.prefix(3)), former = Preset.formerStarters
         try save(kept + former + [mine])
-        #expect(store.loadPresets() == Preset.starters + [mine])
-        #expect(store.loadPresets() == Preset.starters + [mine])
+        let updated = Preset.starters.dropLast(Preset.gradients.count) + [mine] + Preset.gradients
+        #expect(store.loadPresets() == updated)
+        #expect(store.loadPresets() == updated)
 
         // Changed presets, those of commands and earlier deletions are respected.
         var changed = former[0]

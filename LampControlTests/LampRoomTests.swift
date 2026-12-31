@@ -53,7 +53,7 @@ struct LampRoomTests {
 
     @Test func swapExchangesColorsAndKeepsThePreset() async throws {
         living.apply(sunset)
-        living.swapColors()
+        living.swapColors(at: [0, 1])
         #expect(living.isShowing(sunset))
         #expect(try await lamp("10.0.0.1").color.hue == 330)
         #expect(try await lamp("10.0.0.2").color.hue == 25)
@@ -82,14 +82,14 @@ struct LampRoomTests {
     }
 
     @Test func draggingOneHandleChangesOneLamp() async throws {
-        living.setTint(.init(hue: 200, saturation: 500), at: 1)
+        living.setTint(.init(hue: 200, saturation: 500), at: [1])
         #expect(try await lamp("10.0.0.1").color.hue == 6)
         #expect(try await lamp("10.0.0.2").color == LampColor(hue: 200, saturation: 500, value: 300))
     }
 
     @Test func draggingAHandleTurnsTheWholeRoomOn() async throws {
         living.setPower(false)
-        living.setTint(.init(hue: 200, saturation: 500), at: 1)
+        living.setTint(.init(hue: 200, saturation: 500), at: [1])
         #expect(try await lamp("10.0.0.1").isOn)
         #expect(try await lamp("10.0.0.2").color.hue == 200)
     }
@@ -106,7 +106,7 @@ struct LampRoomTests {
         living.apply(sunset)
         home.addPreset(named: "Mine", from: living)
         let preset = try #require(home.presets.last)
-        #expect(preset.name == "Mine" && preset.tints == sunset.tints)
+        #expect(preset.name == "Mine" && preset.looks == sunset.looks)
         bedroom.apply(preset)
         #expect(bedroom.isShowing(preset))
 
@@ -114,7 +114,7 @@ struct LampRoomTests {
         home.rename(preset, to: "Ours")
         home.update(preset, from: living)
         #expect(home.presets.last?.name == "Ours")
-        #expect(home.presets.last?.tints.map(\.hue) == [100, 100])
+        #expect(home.presets.last?.looks.flatMap(\.tints).map(\.hue) == [100, 100])
         home.delete(preset)
         #expect(home.presets == Preset.starters)
     }
@@ -134,11 +134,99 @@ struct LampRoomTests {
     }
 
     @Test func presetMatching() {
-        #expect(sunset.matches(sunset.tints + sunset.tints))
-        #expect(!sunset.matches([sunset.tints[0], sunset.tints[0]]))
+        #expect(sunset.matches(sunset.looks + sunset.looks))
+        #expect(sunset.matches(sunset.looks.reversed()))
+        #expect(!sunset.matches([sunset.looks[0], sunset.looks[0]]))
         #expect(!sunset.matches([]))
         let white = Preset(name: "White", tints: [.init(hue: 0, saturation: 0)])
-        #expect(white.matches([.init(hue: 89, saturation: 0), .init(hue: 0, saturation: 0)]))
+        #expect(white.matches([Look([.init(hue: 89, saturation: 0)]), Look([.init(hue: 0, saturation: 0)])]))
+    }
+
+    // MARK: - Gradients
+
+    private let orange = Preset.Tint(hue: 25, saturation: 950), pink = Preset.Tint(hue: 330, saturation: 750)
+    private let blue = Preset.Tint(hue: 205, saturation: 800)
+
+    @Test func gradientMatching() {
+        let still = Preset(name: "", looks: [Look([orange, pink])])
+        #expect(still.matches([Look([orange, pink]), Look([pink, orange])]))
+        #expect(!still.matches([Look([orange, pink]), Look([orange, blue])]))
+        #expect(!still.matches([Look([orange, pink], speed: 50)]))
+        #expect(!still.matches([Look([orange])]))
+        #expect(!still.matches(sunset.looks) && !sunset.matches([Look([orange, pink])]))
+        #expect(Preset(name: "", looks: [Look([orange, pink], speed: 50)]).matches([Look([orange, pink], speed: 80)]))
+    }
+
+    @Test func colorsBecomeAGradientAndBack() async throws {
+        living.apply(sunset)
+        living.setKind(.gradient)
+        #expect(living.kind == .gradient && living.isUniform)
+        #expect(living.looks == [Look([orange, pink]), Look([orange, pink])])
+        living.setKind(.moving)
+        #expect(living.looks == [Look([orange, pink], speed: 50), Look([orange, pink], speed: 50)])
+        living.setSpeed(80)
+        #expect(living.looks.map(\.speed) == [80, 80])
+        living.setKind(.gradient)
+        #expect(living.looks == [Look([orange, pink]), Look([orange, pink])])
+        living.setKind(.solid)
+        #expect(living.looks == sunset.looks)
+        #expect(try await lamp("10.0.0.1").color.hue == 25)
+        #expect(try await lamp("10.0.0.2").color.hue == 330)
+    }
+
+    @Test func oneColorGetsASecondOneForAGradient() {
+        bedroom.setKind(.moving)
+        #expect(bedroom.kind == .moving && bedroom.looks[0].tints.count == 2)
+        #expect(bedroom.looks[0].tints[0].hue == 6)
+        #expect(bedroom.looks[0].tints[0] != bedroom.looks[0].tints[1])
+        bedroom.setKind(.solid)
+        #expect(bedroom.looks[0].tints.map(\.hue) == [6])
+    }
+
+    @Test func eachLampCanHaveItsOwnGradient() async throws {
+        living.setBrightness(500)
+        living.apply(Preset(name: "", looks: [Look([orange, pink])]))
+        living.setTint(blue, point: 1, at: [1])
+        #expect(living.looks == [Look([orange, pink]), Look([orange, blue])] && !living.isUniform)
+        living.swapColors(at: [1])
+        #expect(living.looks == [Look([orange, pink]), Look([blue, orange])])
+        living.setKind(.moving)
+        #expect(living.looks.map(\.tints) == [[orange, pink], [blue, orange]])
+
+        home.addPreset(named: "Two", from: living)
+        let preset = try #require(home.presets.last)
+        living.unify()
+        #expect(living.looks == [Look([orange, pink], speed: 50), Look([orange, pink], speed: 50)])
+        #expect(!living.isShowing(preset))
+        living.apply(preset)
+        #expect(living.isShowing(preset) && living.brightness == 500)
+        _ = try await lamp("10.0.0.1")
+        #expect(await network.lamp(at: "10.0.0.2")?.gradients.last == Look([blue, orange], speed: 50).gradient(brightness: 500))
+    }
+
+    @Test func addsAndRemovesColors() {
+        living.apply(Preset(name: "", looks: [Look([orange, pink])]))
+        living.addTint(at: [0, 1])
+        #expect(living.looks[1].tints.count == 3 && living.looks[1].tints[0] == orange && living.looks[1].tints[2] == pink)
+        living.addTint(at: [0, 1])
+        #expect(living.looks[0].tints.count == 3)
+        living.removeTint(0, at: [0])
+        #expect(living.looks.map(\.tints.count) == [2, 3])
+        living.removeTint(0, at: [0])
+        #expect(living.looks[0].tints.count == 2)
+    }
+
+    @Test func surpriseKeepsTheKind() {
+        living.apply(Preset(name: "", looks: [Look([orange, pink], speed: 20)]))
+        living.surprise(.fresh)
+        #expect(living.isUniform && living.looks.allSatisfy { $0.speed == 20 && $0.tints.count == 2 })
+        #expect(living.looks[0].tints.allSatisfy { (85...195).contains($0.hue) })
+        living.setTint(blue, at: [1])
+        living.surprise(.anything)
+        #expect(!living.isUniform && living.kind == .moving)
+        living.apply(sunset)
+        living.surprise(.romantic)
+        #expect(living.kind == .solid)
     }
 
     @Test func handleNames() {

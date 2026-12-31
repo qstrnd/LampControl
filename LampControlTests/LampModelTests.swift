@@ -6,6 +6,7 @@ import TuyaLAN
 actor FakeLamp: LampControlling {
     private(set) var state = LampState(isOn: true, mode: .color, color: LampColor(hue: 6, saturation: 839, value: 300))
     private(set) var colors: [LampColor] = []
+    private(set) var gradients: [LampGradient] = []
     private(set) var powers: [Bool] = []
     private(set) var disconnects = 0
     private var error: TuyaError?
@@ -45,6 +46,13 @@ actor FakeLamp: LampControlling {
         try await respond()
         state = LampState(isOn: true, mode: .color, color: color)
         return state
+    }
+    /// Like the real lamp, reports the gradient only as an answer, and keeps its single color.
+    func setGradient(_ gradient: LampGradient) async throws -> LampState {
+        gradients.append(gradient)
+        try await respond()
+        state = LampState(isOn: true, mode: gradient.mode, color: state.color)
+        return LampState(isOn: true, mode: gradient.mode, color: state.color, gradient: gradient)
     }
     func disconnect() { disconnects += 1 }
 }
@@ -97,7 +105,7 @@ struct LampModelTests {
     @Test func aColorTurnsTheLampOnInOneCommand() async {
         await lamp.change { $0.isOn = false }
         await model.refresh()
-        model.show(hue: 25, saturation: 950, brightness: 400)
+        model.show(Look([.init(hue: 25, saturation: 950)]), brightness: 400)
         #expect(model.state?.isOn == true)
         await model.suspend()
         #expect(await lamp.colors == [LampColor(hue: 25, saturation: 950, value: 400)])
@@ -143,6 +151,56 @@ struct LampModelTests {
         model.setBrightness(500)
         await model.suspend()
         #expect(await lamp.colors == [LampColor(hue: 6, saturation: 0, value: 500)])
+    }
+
+    private let sunset = [Preset.Tint(hue: 25, saturation: 950), Preset.Tint(hue: 330, saturation: 750)]
+
+    @Test func gradientStaysThoughTheLampDoesNotReportIt() async throws {
+        await model.refresh()
+        for speed in [nil, 30] {
+            let look = Look(sunset, speed: speed)
+            model.show(look, brightness: 400)
+            await model.finishSending()
+            model.setPower(false)
+            await model.finishSending()
+            model.setPower(true)
+            await model.finishSending()
+            await model.refresh()
+            let state = try #require(model.state)
+            #expect(Look(state) == look)
+            #expect(state.isOn && state.brightness == 400)
+            #expect(await lamp.gradients.last?.speed == speed)
+        }
+    }
+
+    @Test func brightnessKeepsTheGradient() async throws {
+        await model.refresh()
+        model.show(Look(sunset, speed: 70), brightness: 400)
+        model.setBrightness(900)
+        await model.finishSending()
+        #expect(await lamp.gradients.last == Look(sunset, speed: 70).gradient(brightness: 900))
+        #expect(await lamp.colors.isEmpty)
+        model.setHue(200, saturation: 500)
+        await model.finishSending()
+        #expect(await lamp.colors == [LampColor(hue: 200, saturation: 500, value: 900)])
+        #expect(model.state?.gradient == nil)
+    }
+
+    @Test func anotherAppsColorReplacesTheGradient() async {
+        await model.refresh()
+        model.show(Look(sunset), brightness: 400)
+        await model.finishSending()
+        await lamp.change { $0.color = LampColor(hue: 100, saturation: 1000, value: 500) }
+        await model.refresh()
+        #expect(model.state?.gradient == nil && model.state?.brightness == 500)
+    }
+
+    @Test func failedGradientIsUndone() async {
+        await model.refresh()
+        await lamp.fail(with: .timeout)
+        model.show(Look(sunset), brightness: 400)
+        await model.finishSending()
+        #expect(model.state?.gradient == nil && model.error == .timeout)
     }
 
     @Test func withoutALampNothingHappens() async {

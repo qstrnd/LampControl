@@ -45,15 +45,27 @@ public enum LampMode: String, Codable, Sendable {
 public struct LampState: Codable, Equatable, Sendable {
     public var isOn: Bool
     public var mode: LampMode
+    /// The single color the lamp has stored. A gradient doesn't change it.
     public var color: LampColor
+    /// What is shown instead of `color`. The lamp doesn't report it, so it is nil in a state read from the lamp.
+    public var gradient: LampGradient?
 
-    /// The lamp has no separate brightness data point: this is the V part of its color, 0...1000.
-    public var brightness: Int { color.value }
+    /// The lamp has no separate brightness data point: this is the V part of its colors, 0...1000.
+    public var brightness: Int { gradient?.brightness ?? color.value }
 
-    public init(isOn: Bool, mode: LampMode, color: LampColor) {
+    public init(isOn: Bool, mode: LampMode, color: LampColor, gradient: LampGradient? = nil) {
         self.isOn = isOn
         self.mode = mode
         self.color = color
+        self.gradient = gradient
+    }
+
+    /// This state, just read from the lamp, together with the gradient of an earlier one if the lamp still seems
+    /// to show it: a color chosen in another app changes the stored color, a scene or white light the mode.
+    public func keepingGradient(of earlier: LampState?) -> LampState {
+        guard gradient == nil, let earlier, let gradient = earlier.gradient,
+              mode == gradient.mode, color == earlier.color else { return self }
+        return LampState(isOn: isOn, mode: mode, color: color, gradient: gradient)
     }
 
     /// The color to send to change only the brightness (`LampClient.minimumBrightness`...1000).
@@ -85,4 +97,8 @@ enum DP {
     static let power = "20"
     static let mode = "21"
     static let color = "24"
+    /// Moving gradients.
+    static let scene = "51"
+    /// Colors along the lamp. Holds the last change to them, also after another color was set.
+    static let segments = "61"
 }

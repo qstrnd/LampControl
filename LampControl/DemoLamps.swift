@@ -40,6 +40,10 @@ private actor DemoLamp: LampControlling {
         state = LampState(isOn: true, mode: .color, color: color)
         return state
     }
+    func setGradient(_ gradient: LampGradient) -> LampState {
+        state = LampState(isOn: true, mode: gradient.mode, color: state.color, gradient: gradient)
+        return state
+    }
     func disconnect() {}
 }
 #endif

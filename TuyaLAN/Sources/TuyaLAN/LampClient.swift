@@ -39,9 +39,25 @@ public actor LampClient {
     @discardableResult
     public func setColor(_ color: LampColor) async throws -> LampState {
         try await serialized {
-            try await $0.apply([
-                DP.power: .bool(true), DP.mode: .string(LampMode.color.rawValue), DP.color: .string(color.dataPoint),
-            ])
+            // The lamp ignores the color it has stored already, also while it shows a gradient instead.
+            if $0.points[DP.color] == .string(color.dataPoint) {
+                try await $0.apply(Self.changes(to: color.with(value: color.value > 500 ? color.value - 1 : color.value + 1)))
+            }
+            return try await $0.apply(Self.changes(to: color))
+        }
+    }
+
+    private static func changes(to color: LampColor) -> DataPoints {
+        [DP.power: .bool(true), DP.mode: .string(LampMode.color.rawValue), DP.color: .string(color.dataPoint)]
+    }
+
+    /// Shows a gradient and turns the lamp on.
+    @discardableResult
+    public func setGradient(_ gradient: LampGradient) async throws -> LampState {
+        try await serialized {
+            var state = try await $0.apply(gradient.points.merging([DP.power: .bool(true)]) { $1 })
+            state.gradient = gradient
+            return state
         }
     }
 
@@ -59,6 +75,7 @@ public actor LampClient {
         return try currentState()
     }
 
+    @discardableResult
     private func apply(_ changes: DataPoints) async throws -> LampState {
         let payload = try Message.control(changes, timestamp: Int(Date().timeIntervalSince1970))
         let reply = try await request(command: Command.control, payload: payload)

@@ -30,6 +30,7 @@ struct LampStore {
     private static let presetsKey = "presets"
     private static let eveningAddedKey = "eveningPresetAdded"
     private static let startersUpdatedKey = "startersUpdated"
+    private static let gradientsAddedKey = "gradientPresetsAdded"
     private static let roomsKey = "rooms"
     private static let commandsKey = "commands"
     private static let lastOnKey = "lastOn"
@@ -52,7 +53,17 @@ struct LampStore {
     func loadPresets() -> [Preset] {
         guard let data = defaults?.data(forKey: Self.presetsKey),
               let presets = try? JSONDecoder().decode([Preset].self, from: data) else { return Preset.starters }
-        return updateStarters(in: presets.filter { !$0.tints.isEmpty })
+        let needsGradients = defaults?.bool(forKey: Self.gradientsAddedKey) == false
+        let updated = updateStarters(in: presets.filter { !$0.looks.isEmpty })
+        guard needsGradients else { return updated }
+        // Siri could not tell two presets with the same name apart.
+        let new = Preset.gradients.map { gradient in
+            var gradient = gradient
+            if updated.contains(where: { $0.name.isSameName(as: gradient.name) }) { gradient.name += " Gradient" }
+            return gradient
+        }
+        savePresets(updated + new)
+        return updated + new
     }
 
     /// Brings the presets an earlier version started with up to date. Done only once, so that they can be deleted.
@@ -78,6 +89,7 @@ struct LampStore {
     func savePresets(_ presets: [Preset]) {
         defaults?.set(try? JSONEncoder().encode(presets), forKey: Self.presetsKey)
         defaults?.set(true, forKey: Self.startersUpdatedKey)
+        defaults?.set(true, forKey: Self.gradientsAddedKey)
     }
 
     /// How often each preset was used, by room.

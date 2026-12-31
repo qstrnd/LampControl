@@ -58,7 +58,7 @@ private struct LampControls: View {
                 }
                 LampHeader(state: state, setPower: model.setPower)
                 Group {
-                    ColorWheel(handles: [.init(tint: .init(state.shownColor), name: "Color")]) {
+                    ColorWheel(handles: [.init(tint: Look(state).tints[0], name: "Color")]) {
                         model.setHue($1.hue, saturation: $1.saturation)
                     }
                         .frame(maxWidth: 300)
@@ -99,6 +99,10 @@ private struct LampHeader: View {
 
     private var detail: String {
         guard state.isOn else { return "Tap to turn on" }
+        if let gradient = state.gradient {
+            let kind = gradient.speed == nil ? "Gradient" : "Moving gradient"
+            return "\(kind), \(state.brightness.asPercent) brightness. Choosing a color replaces it."
+        }
         return switch state.mode {
         case .white: "White"
         case .color: "\(state.brightness.asPercent) brightness"

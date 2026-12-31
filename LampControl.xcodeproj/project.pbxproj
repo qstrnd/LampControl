@@ -11,6 +11,7 @@
 		0B0DAF9C3DEB63EF395F3A13 /* LampImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC772A69296B613349242433 /* LampImport.swift */; };
 		10BD03D4CAEC7C7ED22A1DB8 /* LampStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40208924B0EE4FC057E5D870 /* LampStore.swift */; };
 		11CD9291F701449A79BCAD24 /* LampEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 077A9943965A5DDE2EDFC5A0 /* LampEditor.swift */; };
+		28CF697D92944269B87592E8 /* LightEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED422CCCA2E085F2620B761C /* LightEditor.swift */; };
 		2DEA4A34E32FE102D19CBAB9 /* LampCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 235FA9CA9531DC750734B393 /* LampCommand.swift */; };
 		377354F597DF70FBF41E35AF /* LampModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE04CC205E22DA29C6377E2 /* LampModelTests.swift */; };
 		38B19FFB3EF1DC29D192EAAC /* ControlIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06851E98B6E36B495742A25 /* ControlIntent.swift */; };
@@ -27,6 +28,7 @@
 		64F618CFA07A6D97EA012B30 /* LampHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 078F4A09943193CFBEB822E2 /* LampHome.swift */; };
 		6679A330C49F670D4C5A3801 /* CommandEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6306CA1E84228CF6504A720 /* CommandEditor.swift */; };
 		6BAE193FD1DF202E37DC7DDA /* LampControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4949A298D21B97709D79A3 /* LampControls.swift */; };
+		70363BBC0F92DB4FADDF2264 /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3BE3F8732539CDCAC7E6B0C /* Look.swift */; };
 		76BB13A51B2E7116806D0A6B /* ControlIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06851E98B6E36B495742A25 /* ControlIntent.swift */; };
 		7A4413E969FCF261832494E1 /* DemoLamps.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDCDA4EE993AC36A4A39A45A /* DemoLamps.swift */; };
 		957C3722DD7256BE03707AF7 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 60366C927188E3806B7DDD83 /* AppIcon.icon */; };
@@ -119,7 +121,9 @@
 		CCB89FF763B086350DE9D5DC /* HomeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreen.swift; sourceTree = "<group>"; };
 		D42CFC64093438E5F0819AEF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		ED3F745A54C1C54370F2465A /* SiriActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriActions.swift; sourceTree = "<group>"; };
+		ED422CCCA2E085F2620B761C /* LightEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightEditor.swift; sourceTree = "<group>"; };
 		F099C994D86A857FD7301DF3 /* RoomScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScreen.swift; sourceTree = "<group>"; };
+		F3BE3F8732539CDCAC7E6B0C /* Look.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Look.swift; sourceTree = "<group>"; };
 		F6306CA1E84228CF6504A720 /* CommandEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandEditor.swift; sourceTree = "<group>"; };
 		FDCDA4EE993AC36A4A39A45A /* DemoLamps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoLamps.swift; sourceTree = "<group>"; };
 		FFD82E683D7DF942EFFD3736 /* RoomEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomEditor.swift; sourceTree = "<group>"; };
@@ -221,6 +225,8 @@
 				63ABAF747450F4ACE8558220 /* LampScreen.swift */,
 				40208924B0EE4FC057E5D870 /* LampStore.swift */,
 				61562A640579FBE2AF332F29 /* Light.swift */,
+				ED422CCCA2E085F2620B761C /* LightEditor.swift */,
+				F3BE3F8732539CDCAC7E6B0C /* Look.swift */,
 				6981C60E2692CBBD3C81EFEA /* Mood.swift */,
 				6F30B7423A0747455F436FDC /* Preset.swift */,
 				8416614C9684786151CC4F82 /* PrivacyInfo.xcprivacy */,
@@ -399,6 +405,8 @@
 				BB239627CA94137C07888434 /* LampScreen.swift in Sources */,
 				10BD03D4CAEC7C7ED22A1DB8 /* LampStore.swift in Sources */,
 				D169D4ACEED751CC90EF59D8 /* Light.swift in Sources */,
+				28CF697D92944269B87592E8 /* LightEditor.swift in Sources */,
+				70363BBC0F92DB4FADDF2264 /* Look.swift in Sources */,
 				5F077016C7DB2E097BC28B04 /* Mood.swift in Sources */,
 				564A8E342D8BD84F122AD99A /* Preset.swift in Sources */,
 				DD6D4CD490BB16D582AE795D /* RoomEditor.swift in Sources */,

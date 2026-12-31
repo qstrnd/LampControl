@@ -1,7 +1,7 @@
 import SwiftUI
 import TuyaLAN
 
-/// Hue around the circle, saturation from the white center outwards. One handle for each lamp.
+/// Hue around the circle, saturation from the white center outwards. One handle for each color.
 struct ColorWheel: View {
     struct Handle: Equatable {
         var tint: Preset.Tint
@@ -87,7 +87,7 @@ struct ColorWheel: View {
         return Preset.Tint(hue: hue, saturation: Int((min(hypot(x, y) / radius, 1) * 1000).rounded()))
     }
 
-    private static func offset(of tint: Preset.Tint, radius: CGFloat) -> CGSize {
+    static func offset(of tint: Preset.Tint, radius: CGFloat) -> CGSize {
         let angle = CGFloat(tint.hue) * .pi / 180
         let distance = radius * CGFloat(tint.saturation) / 1000
         return CGSize(width: cos(angle) * distance, height: sin(angle) * distance)

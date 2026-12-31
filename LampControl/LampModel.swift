@@ -6,6 +6,7 @@ protocol LampControlling: Sendable {
     func status() async throws -> LampState
     func setPower(_ isOn: Bool) async throws -> LampState
     func setColor(_ color: LampColor) async throws -> LampState
+    func setGradient(_ gradient: LampGradient) async throws -> LampState
     func disconnect() async
 }
 
@@ -31,7 +32,9 @@ final class LampModel {
 
     private struct Change {
         var isOn: Bool?
+        /// Only one of the two is set.
         var color: LampColor?
+        var gradient: LampGradient?
     }
 
     private var lamp: (any LampControlling)?
@@ -91,18 +94,27 @@ final class LampModel {
 
     func setBrightness(_ brightness: Int) {
         guard let state else { return }
-        setColor(state.color(withBrightness: brightness))
+        if let gradient = state.gradient {
+            setGradient(gradient.with(brightness: max(brightness, LampClient.minimumBrightness)))
+        } else {
+            setColor(state.color(withBrightness: brightness))
+        }
     }
 
     /// Changes everything at once, and turns the lamp on.
-    func show(hue: Int, saturation: Int, brightness: Int) {
-        setColor(LampColor(hue: hue, saturation: saturation, value: max(brightness, LampClient.minimumBrightness)))
+    func show(_ look: Look, brightness: Int) {
+        let brightness = max(brightness, LampClient.minimumBrightness)
+        if let gradient = look.gradient(brightness: brightness) {
+            setGradient(gradient)
+        } else if let tint = look.tints.first {
+            setColor(tint.color(brightness: brightness))
+        }
     }
 
     /// Changes hue and saturation and keeps the brightness.
     func setHue(_ hue: Int, saturation: Int) {
         guard let state else { return }
-        show(hue: hue, saturation: saturation, brightness: state.brightness)
+        show(Look([Preset.Tint(hue: hue, saturation: saturation)]), brightness: state.brightness)
     }
 
     /// Also turns the lamp on, as it ignores colors while it is off.
@@ -110,6 +122,12 @@ final class LampModel {
         guard state != nil else { return }
         state = LampState(isOn: true, mode: .color, color: color)
         enqueue { $0 = Change(isOn: true, color: color) }
+    }
+
+    private func setGradient(_ gradient: LampGradient) {
+        guard let state else { return }
+        self.state = LampState(isOn: true, mode: gradient.mode, color: state.color, gradient: gradient)
+        enqueue { $0 = Change(isOn: true, gradient: gradient) }
     }
 
     private func enqueue(_ update: (inout Change) -> Void) {
@@ -131,7 +149,10 @@ final class LampModel {
                 var result: LampState?
                 // The color comes first and turns the lamp on by itself, so it never flashes the old color.
                 if let color = change.color { result = try await lamp.setColor(color) }
-                if let isOn = change.isOn, isOn != result?.isOn { result = try await lamp.setPower(isOn) }
+                if let gradient = change.gradient { result = try await lamp.setGradient(gradient) }
+                if let isOn = change.isOn, isOn != result?.isOn {
+                    result = try await lamp.setPower(isOn).keepingGradient(of: result ?? confirmed)
+                }
                 guard let result else { continue }
                 confirmed = result
                 error = nil
@@ -144,7 +165,8 @@ final class LampModel {
         }
     }
 
-    private func accept(_ state: LampState) {
+    private func accept(_ reported: LampState) {
+        let state = reported.keepingGradient(of: confirmed)
         confirmed = state
         self.state = state
         error = nil
