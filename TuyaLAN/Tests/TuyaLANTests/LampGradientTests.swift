@@ -6,9 +6,9 @@ struct LampGradientTests {
     private let orange = LampColor(hue: 25, saturation: 950, value: 0)
     private let pink = LampColor(hue: 330, saturation: 750, value: 0)
 
-    /// Accepted by the real lamp, which showed orange blending into pink.
+    /// Accepted by the real lamp, which showed pink at the top blending into orange.
     @Test func stillGradient() throws {
-        let gradient = try #require(LampGradient(colors: [orange, pink], brightness: 431))
+        let gradient = try #require(LampGradient(colors: [pink, orange], brightness: 431))
         #expect(gradient.points == ["21": .string("colour"), "61": .string("AAMBFAAAGQO2Aa8BSgLuAa8=")])
     }
 
@@ -20,7 +20,7 @@ struct LampGradientTests {
 
     @Test func threeColors() throws {
         let colors = [(150, 850), (215, 800), (280, 750)].map { LampColor(hue: $0, saturation: $1, value: 0) }
-        let gradient = try #require(LampGradient(colors: colors, brightness: 100))
+        let gradient = try #require(LampGradient(colors: colors.reversed(), brightness: 100))
         #expect(gradient.points["61"] == .string("AAMBFAAAlgNSAGQA1wMgAGQBGALuAGQ="))
         #expect(LampGradient.loop(colors).map(\.hue) == [150, 182, 215, 247, 280, 247, 215, 182])
     }

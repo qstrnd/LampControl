@@ -5,7 +5,7 @@ import Foundation
 /// The lamp blends and moves the colors itself, so one command is enough. It never reports a still
 /// gradient in its state: whoever sent it has to remember it.
 public struct LampGradient: Codable, Equatable, Hashable, Sendable {
-    /// Along the lamp. All have the same `value`, the gradient's brightness.
+    /// From the top of the lamp to the bottom. All have the same `value`, the gradient's brightness.
     public let colors: [LampColor]
     /// 1 (slow)...100 (fast), or nil if the gradient stands still.
     public let speed: Int?
@@ -34,8 +34,8 @@ public struct LampGradient: Codable, Equatable, Hashable, Sendable {
 
     private var bytes: Data {
         guard let speed else {
-            // Version, combination of colors, blending, 20 segments, uniform width.
-            return colors.reduce(into: Data([0, 3, 1, 20, 0])) {
+            // Version, combination of colors, blending, 20 segments, uniform width. The lamp counts from the bottom.
+            return colors.reversed().reduce(into: Data([0, 3, 1, 20, 0])) {
                 $0 += Self.word($1.hue) + Self.word($1.saturation) + Self.word($1.value)
             }
         }

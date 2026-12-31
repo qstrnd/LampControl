@@ -33,7 +33,8 @@ DPs 51 and 61 are neither in the cloud map nor in the lamp's status; it reports 
 to update them. All numbers are big-endian.
 
 - **DP 61**, with DP 21 `colour`: `00` version, `03` combination of colors, `01` blending, `14` 20 segments, `00`, then
-  for each color H, S and V in two bytes each. The lamp blends the colors itself. 2 and 3 colors were accepted.
+  for each color H, S and V in two bytes each. The lamp blends the colors itself. The first
+  one is at the bottom (seen on both TV lamps). 2 and 3 colors were accepted.
 - **DP 51**, with DP 21 `scene`: `01` version, `C9` scene number, `0A` flowing, interval and duration of a change
   (0-100 each), three bytes of options (`00`), brightness (0-100), then for each color H in two bytes and S (0-100) in
   one. 4 and 8 colors were accepted. The colors repeat, so the app sends them there and back.
