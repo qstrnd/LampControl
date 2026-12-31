@@ -21,6 +21,8 @@ targets:
     sources:
       - LampControl
       - LampControls/ControlIntent.swift
+      - path: docs/connect-with-ai.md  # shared from the app's guide
+        buildPhase: resources
     dependencies:
       - package: TuyaLAN
       - target: LampControls

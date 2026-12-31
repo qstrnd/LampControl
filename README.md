@@ -53,6 +53,12 @@ lamps, so changes made with other apps appear only after the app or the control 
 
 ## Adding lamps
 
+[Connect your lamps](docs/connect.md) explains it without technical terms, and
+[these instructions](docs/connect-with-ai.md) are for an AI assistant that helps with it. The app contains both, under
+**+** and **How to Connect**.
+
+For all lamps at once, with this repository on a Mac:
+
 1. Get the keys: run `.venv/bin/python -m tinytuya wizard` in this folder, which writes `devices.json`.
 2. Run `.venv/bin/python tools/import_code.py` and scan the code in the app under **+**.
 
@@ -65,3 +71,6 @@ their keys on every device in the Wi-Fi network that has TCP port 6668 open.
 
 `devices.json`, `tinytuya.json`, `tuya-raw.json` and `snapshot.json` contain secrets or device data and
 must stay out of Git (see `.gitignore`).
+
+Lamp Control is an independent project. It is not made, supported or approved by Tuya or Smart Life, whose names belong
+to their owners. They appear here only to say which lamps the app works with.

@@ -14,6 +14,15 @@ struct AddLampsScreen: View {
         NavigationStack {
             Form {
                 Section {
+                    NavigationLink {
+                        ConnectGuide()
+                    } label: {
+                        Label("How to Connect", systemImage: "questionmark.circle")
+                    }
+                } footer: {
+                    Text("Start here if you don't have your lamps' keys yet.")
+                }
+                Section {
                     if DataScannerViewController.isSupported, isCameraAllowed {
                         CodeScanner(onCode: importCode)
                             .frame(height: 300)
@@ -27,7 +36,7 @@ struct AddLampsScreen: View {
                 } header: {
                     Text("Import Code")
                 } footer: {
-                    Text("Run tools/import_code.py on your Mac and scan the code it shows, or copy the code and paste it here. It contains the keys of your lamps, so don't share it.")
+                    Text("For many lamps at once: scan or paste a code that was made on a computer. It contains the keys of your lamps, so don't share it.")
                 }
                 Section {
                     Button("Add One Lamp by Hand") { isAddingByHand = true }

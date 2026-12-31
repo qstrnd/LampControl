@@ -19,6 +19,7 @@
 		3E97297C9EBFBE6AB0E41482 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8416614C9684786151CC4F82 /* PrivacyInfo.xcprivacy */; };
 		481A6C3CCE58869994F35146 /* LampStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E6BEAA6133B92D91F98620 /* LampStoreTests.swift */; };
 		4864DEB93DDAB72B21CB7947 /* KeychainItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD39E70856DBF67D459E36C /* KeychainItem.swift */; };
+		4966D114BC7617BDDADB9497 /* ConnectGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36358AB1BD5B7657BBE503FA /* ConnectGuide.swift */; };
 		4DA29B7F7BB858E8D8F7C3A6 /* TuyaLAN in Frameworks */ = {isa = PBXBuildFile; productRef = F2C5DA1649F243FEDC4E6CF9 /* TuyaLAN */; };
 		564A8E342D8BD84F122AD99A /* Preset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F30B7423A0747455F436FDC /* Preset.swift */; };
 		5A79E60D5F689AC3166CCD72 /* LampControls.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 48EBBE3AB15ABC22E9ACB9C9 /* LampControls.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -38,6 +39,7 @@
 		B6E2E2AA8C725DA5E21993AF /* LampCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CEFF42F5CFC7EB484BD14C5 /* LampCommandTests.swift */; };
 		BA70D4703278CC340B48C2B8 /* LampRoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF3E26B4FB7DEE5CE3E8A88 /* LampRoom.swift */; };
 		BB239627CA94137C07888434 /* LampScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63ABAF747450F4ACE8558220 /* LampScreen.swift */; };
+		BC915BF6E79B7C511AD4870A /* connect-with-ai.md in Resources */ = {isa = PBXBuildFile; fileRef = 898D3E5C0E80F5B4B1E45C36 /* connect-with-ai.md */; };
 		CAD88C43CDF1A08C40CB95A7 /* HomeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB89FF763B086350DE9D5DC /* HomeScreen.swift */; };
 		CF406A520C8C3DB8BCBB00D9 /* LampControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C178C358C266A4E6A9D8FD1 /* LampControlApp.swift */; };
 		D169D4ACEED751CC90EF59D8 /* Light.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61562A640579FBE2AF332F29 /* Light.swift */; };
@@ -92,6 +94,7 @@
 		235FA9CA9531DC750734B393 /* LampCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampCommand.swift; sourceTree = "<group>"; };
 		26800F613310C410A77ABEA1 /* LampControl.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LampControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2CE9B6FC7567B954D9DA5EA2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		36358AB1BD5B7657BBE503FA /* ConnectGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectGuide.swift; sourceTree = "<group>"; };
 		3B4949A298D21B97709D79A3 /* LampControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampControls.swift; sourceTree = "<group>"; };
 		40208924B0EE4FC057E5D870 /* LampStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampStore.swift; sourceTree = "<group>"; };
 		4452DFFE692B4477F6789718 /* TuyaLAN */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TuyaLAN; path = TuyaLAN; sourceTree = SOURCE_ROOT; };
@@ -109,6 +112,7 @@
 		81AF6E61CF0299A50B5516D9 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
 		8416614C9684786151CC4F82 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		84239B9C1CED5FFF434565D8 /* LampDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampDraft.swift; sourceTree = "<group>"; };
+		898D3E5C0E80F5B4B1E45C36 /* connect-with-ai.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "connect-with-ai.md"; sourceTree = "<group>"; };
 		9147149A956833ED1088C9DB /* LampRoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampRoomTests.swift; sourceTree = "<group>"; };
 		A06851E98B6E36B495742A25 /* ControlIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlIntent.swift; sourceTree = "<group>"; };
 		A240093962E45AD923CB0BB0 /* ColorWheel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorWheel.swift; sourceTree = "<group>"; };
@@ -152,6 +156,7 @@
 		20B07B7657165C0D4C36E81D = {
 			isa = PBXGroup;
 			children = (
+				6F3EA9F12E6B4B24C2AAAF3B /* docs */,
 				80A64DA5C9FAF7805D04F260 /* LampControl */,
 				58F51DCCC038B64E5D86CB5D /* LampControls */,
 				7E451B5DC574B487DDC24EEA /* LampControlTests */,
@@ -178,6 +183,14 @@
 				152E5C14F3E6AD30EC9F1383 /* PrivacyInfo.xcprivacy */,
 			);
 			path = LampControls;
+			sourceTree = "<group>";
+		};
+		6F3EA9F12E6B4B24C2AAAF3B /* docs */ = {
+			isa = PBXGroup;
+			children = (
+				898D3E5C0E80F5B4B1E45C36 /* connect-with-ai.md */,
+			);
+			path = docs;
 			sourceTree = "<group>";
 		};
 		7B0C466FCAF3DE9AB8A6C3D1 /* Products */ = {
@@ -209,6 +222,7 @@
 				60366C927188E3806B7DDD83 /* AppIcon.icon */,
 				A240093962E45AD923CB0BB0 /* ColorWheel.swift */,
 				F6306CA1E84228CF6504A720 /* CommandEditor.swift */,
+				36358AB1BD5B7657BBE503FA /* ConnectGuide.swift */,
 				FDCDA4EE993AC36A4A39A45A /* DemoLamps.swift */,
 				CCB89FF763B086350DE9D5DC /* HomeScreen.swift */,
 				D42CFC64093438E5F0819AEF /* Info.plist */,
@@ -365,6 +379,7 @@
 			files = (
 				957C3722DD7256BE03707AF7 /* AppIcon.icon in Resources */,
 				3E97297C9EBFBE6AB0E41482 /* PrivacyInfo.xcprivacy in Resources */,
+				BC915BF6E79B7C511AD4870A /* connect-with-ai.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -390,6 +405,7 @@
 				5D4884DCFBD22F9BC9F40D12 /* AddLampsScreen.swift in Sources */,
 				E0D9D0C29B96ED87CF2557F6 /* ColorWheel.swift in Sources */,
 				6679A330C49F670D4C5A3801 /* CommandEditor.swift in Sources */,
+				4966D114BC7617BDDADB9497 /* ConnectGuide.swift in Sources */,
 				76BB13A51B2E7116806D0A6B /* ControlIntent.swift in Sources */,
 				7A4413E969FCF261832494E1 /* DemoLamps.swift in Sources */,
 				CAD88C43CDF1A08C40CB95A7 /* HomeScreen.swift in Sources */,

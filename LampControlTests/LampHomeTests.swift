@@ -165,6 +165,11 @@ struct LampHomeTests {
 }
 
 struct LampImportTests {
+    @Test func theAppContainsTheInstructionsForAssistants() throws {
+        let text = try #require(ConnectGuide.assistantInstructions)
+        #expect(text.contains("lampcontrol"))
+    }
+
     @Test func readsRoomFromName() throws {
         let lamps = try LampImport(code: """
             {"type":"lampcontrol","version":1,"lamps":[
