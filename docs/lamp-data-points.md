@@ -1,4 +1,4 @@
-# Phase 1: lamp verification
+# The lamp's data points
 
 Tested 2026-12-30 with TinyTuya 1.22.1 on "Living Room | RGB Floor Lamp TV Left".
 

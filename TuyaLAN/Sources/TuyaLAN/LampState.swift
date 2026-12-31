@@ -92,7 +92,7 @@ public struct LampState: Codable, Equatable, Sendable {
     }
 }
 
-/// Data points confirmed on the real lamp; see PHASE1.md.
+/// Data points confirmed on the real lamp; see docs/lamp-data-points.md.
 enum DP {
     static let power = "20"
     static let mode = "21"
