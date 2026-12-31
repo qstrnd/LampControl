@@ -4,7 +4,7 @@ Tested 2026-12-30 with TinyTuya 1.22.1 on "Living Room | RGB Floor Lamp TV Left"
 
 ## Connection
 - Tuya LAN protocol **3.5**, TCP port 6668, product ID `c1fnkgcv0jlrysck`
-- Test lamp: IP `192.168.1.80` (may change unless reserved in the router), device ID `bf00000000000000000000`
+- The lamp's IP address may change unless it is reserved in the router
 - The local key is only in `devices.json` (git-ignored). Re-pairing the lamp changes it.
 
 ## Data points

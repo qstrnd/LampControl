@@ -1,6 +1,9 @@
-# LampControl
+# Lamp Control
 
-iOS app that controls Tuya floor lamps directly over the LAN (protocol 3.5, no cloud, no dependencies).
+An unofficial iPhone app that controls Tuya / Smart Life Wi-Fi lamps directly over your local network, without the cloud.
+
+It needs iOS 26 and has only been tested with the Lanmonlily RGBICW floor lamp (Tuya protocol 3.5). Other lamps may
+work if they use the same protocol and data points, which are listed in `PHASE1.md`.
 
 - `LampControl/`: the SwiftUI app. Lamps are controlled by room; color presets are shared by all rooms. The list of lamps is in the user defaults, their local keys
   only in the Keychain.

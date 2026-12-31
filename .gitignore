@@ -1,20 +1,31 @@
-# Python
-.venv/
-__pycache__/
-
-# Tuya secrets and dumps (contain the local key)
+# Tuya secrets and dumps (contain the lamps' keys or the account's credentials)
 devices.json
 tinytuya.json
 tuya-raw.json
 snapshot.json
 *.local.json
 .env
+.env.*
+
+# Apple signing keys and certificates
+*.p8
+*.p12
+*.cer
+*.mobileprovision
 
 # Xcode
 .DS_Store
 .build/
 DerivedData/
 xcuserdata/
+*.xcarchive
+*.ipa
 
-# Settings of Claude Code on this Mac
-.claude/settings.local.json
+# Python
+.venv/
+__pycache__/
+
+# Drafts and settings that stay on this Mac
+/design/
+.claude/
+*.bundle
