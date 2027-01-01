@@ -56,6 +56,15 @@ struct LampRoom: Identifiable {
         lamps.allSatisfy(\.state.isOn) && preset.matches(looks)
     }
 
+    /// Whether any lamp is on and the colors are the preset's. Lamps that are off remember theirs.
+    func isLit(with preset: Preset) -> Bool { isOn && preset.matches(looks) }
+
+    /// Like `isLit`, but by what was last known of the lamps, including those that don't answer now.
+    func wasLit(with preset: Preset) -> Bool {
+        let states = entries.compactMap(\.model.state)
+        return states.contains(where: \.isOn) && preset.matches(states.map { Look($0) })
+    }
+
     // MARK: - Changing
 
     /// The lamps remember their colors and brightness while they are off.

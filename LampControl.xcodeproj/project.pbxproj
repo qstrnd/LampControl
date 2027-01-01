@@ -37,9 +37,11 @@
 		A4B56B03904029769B983490 /* LampHomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE98B022A85C104FC1DD3B7 /* LampHomeTests.swift */; };
 		AEF013AFD155DBD4E7C1CD96 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81AF6E61CF0299A50B5516D9 /* SettingsScreen.swift */; };
 		B6E2E2AA8C725DA5E21993AF /* LampCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CEFF42F5CFC7EB484BD14C5 /* LampCommandTests.swift */; };
+		B7436BE77967282C16FA6F3C /* PresetHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92EF247EE764A706175B5C8D /* PresetHistory.swift */; };
 		BA70D4703278CC340B48C2B8 /* LampRoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF3E26B4FB7DEE5CE3E8A88 /* LampRoom.swift */; };
 		BB239627CA94137C07888434 /* LampScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63ABAF747450F4ACE8558220 /* LampScreen.swift */; };
 		BC915BF6E79B7C511AD4870A /* connect-with-ai.md in Resources */ = {isa = PBXBuildFile; fileRef = 898D3E5C0E80F5B4B1E45C36 /* connect-with-ai.md */; };
+		C197EC571B09B12BC8FBB210 /* PresetHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBAE9E6915113EDE7262B126 /* PresetHistoryTests.swift */; };
 		CAD88C43CDF1A08C40CB95A7 /* HomeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB89FF763B086350DE9D5DC /* HomeScreen.swift */; };
 		CF406A520C8C3DB8BCBB00D9 /* LampControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C178C358C266A4E6A9D8FD1 /* LampControlApp.swift */; };
 		D169D4ACEED751CC90EF59D8 /* Light.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61562A640579FBE2AF332F29 /* Light.swift */; };
@@ -114,6 +116,7 @@
 		84239B9C1CED5FFF434565D8 /* LampDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampDraft.swift; sourceTree = "<group>"; };
 		898D3E5C0E80F5B4B1E45C36 /* connect-with-ai.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "connect-with-ai.md"; sourceTree = "<group>"; };
 		9147149A956833ED1088C9DB /* LampRoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LampRoomTests.swift; sourceTree = "<group>"; };
+		92EF247EE764A706175B5C8D /* PresetHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetHistory.swift; sourceTree = "<group>"; };
 		A06851E98B6E36B495742A25 /* ControlIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlIntent.swift; sourceTree = "<group>"; };
 		A240093962E45AD923CB0BB0 /* ColorWheel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorWheel.swift; sourceTree = "<group>"; };
 		A3F9CFBB4474E446326D5BA1 /* LampControlTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LampControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -129,6 +132,7 @@
 		F099C994D86A857FD7301DF3 /* RoomScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScreen.swift; sourceTree = "<group>"; };
 		F3BE3F8732539CDCAC7E6B0C /* Look.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Look.swift; sourceTree = "<group>"; };
 		F6306CA1E84228CF6504A720 /* CommandEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandEditor.swift; sourceTree = "<group>"; };
+		FBAE9E6915113EDE7262B126 /* PresetHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetHistoryTests.swift; sourceTree = "<group>"; };
 		FDCDA4EE993AC36A4A39A45A /* DemoLamps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoLamps.swift; sourceTree = "<group>"; };
 		FFD82E683D7DF942EFFD3736 /* RoomEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomEditor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -211,6 +215,7 @@
 				0BE04CC205E22DA29C6377E2 /* LampModelTests.swift */,
 				9147149A956833ED1088C9DB /* LampRoomTests.swift */,
 				74E6BEAA6133B92D91F98620 /* LampStoreTests.swift */,
+				FBAE9E6915113EDE7262B126 /* PresetHistoryTests.swift */,
 			);
 			path = LampControlTests;
 			sourceTree = "<group>";
@@ -243,6 +248,7 @@
 				F3BE3F8732539CDCAC7E6B0C /* Look.swift */,
 				6981C60E2692CBBD3C81EFEA /* Mood.swift */,
 				6F30B7423A0747455F436FDC /* Preset.swift */,
+				92EF247EE764A706175B5C8D /* PresetHistory.swift */,
 				8416614C9684786151CC4F82 /* PrivacyInfo.xcprivacy */,
 				FFD82E683D7DF942EFFD3736 /* RoomEditor.swift */,
 				F099C994D86A857FD7301DF3 /* RoomScreen.swift */,
@@ -395,6 +401,7 @@
 				377354F597DF70FBF41E35AF /* LampModelTests.swift in Sources */,
 				0300FBDA679FC363E699BDDD /* LampRoomTests.swift in Sources */,
 				481A6C3CCE58869994F35146 /* LampStoreTests.swift in Sources */,
+				C197EC571B09B12BC8FBB210 /* PresetHistoryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -425,6 +432,7 @@
 				70363BBC0F92DB4FADDF2264 /* Look.swift in Sources */,
 				5F077016C7DB2E097BC28B04 /* Mood.swift in Sources */,
 				564A8E342D8BD84F122AD99A /* Preset.swift in Sources */,
+				B7436BE77967282C16FA6F3C /* PresetHistory.swift in Sources */,
 				DD6D4CD490BB16D582AE795D /* RoomEditor.swift in Sources */,
 				A30466BBC1FA2FC8B8B14229 /* RoomScreen.swift in Sources */,
 				E54A7E8BCA78A8E18862A727 /* SavedLamp.swift in Sources */,
@@ -511,7 +519,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = C8ZP5CBZNS;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -612,7 +620,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = C8ZP5CBZNS;
 				ENABLE_NS_ASSERTIONS = NO;

@@ -10,10 +10,12 @@ actor FakeLamp: LampControlling {
     private(set) var powers: [Bool] = []
     private(set) var disconnects = 0
     private var error: TuyaError?
+    private var failsChanges = false
     private var isHeld = false
     private var waiting: [CheckedContinuation<Void, Never>] = []
 
     func fail(with error: TuyaError?) { self.error = error }
+    func failChanges() { failsChanges = true }
     func change(_ update: @Sendable (inout LampState) -> Void) { update(&state) }
 
     /// Makes calls wait until `release()`.
@@ -44,6 +46,7 @@ actor FakeLamp: LampControlling {
     func setColor(_ color: LampColor) async throws -> LampState {
         colors.append(color)
         try await respond()
+        if failsChanges { throw TuyaError.timeout }
         state = LampState(isOn: true, mode: .color, color: color)
         return state
     }

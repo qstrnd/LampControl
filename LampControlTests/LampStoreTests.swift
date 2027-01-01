@@ -95,44 +95,136 @@ final class LampStoreTests {
         #expect(store.loadPresets() == Array(presets.prefix(2)))
     }
 
-    @Test func sortsPresetsByUseInEachRoom() async throws {
+    /// A bedroom and a study with one lamp each, and a clock that only moves when told to.
+    private final class Launcher {
         let network = FakeNetwork()
-        func launch() -> LampHome {
-            LampHome(store: store, finder: network) { host, _ in FakeClient(host: host, network: network) }
+        var now = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 20))!
+        func wait(minutes: Double) { now.addTimeInterval(minutes * 60) }
+
+        @MainActor func launch(_ store: LampStore) -> LampHome {
+            LampHome(
+                store: store, finder: network,
+                makeClient: { [network] host, _ in FakeClient(host: host, network: network) }, now: { self.now })
         }
-        let home = launch()
-        for (host, room) in [("10.0.0.1", "Bedroom"), ("10.0.0.2", "Study")] {
-            await network.place(key: key, at: host)
-            try home.update(SavedLamp(name: "Lamp", room: room, host: host), newKey: key)
+
+        @MainActor func install(_ store: LampStore, key: String) async throws -> LampHome {
+            let home = launch(store)
+            for (host, room) in [("10.0.0.1", "Bedroom"), ("10.0.0.2", "Study")] {
+                await network.place(key: key, at: host)
+                try home.update(SavedLamp(name: "Lamp", room: room, host: host), newKey: key)
+            }
+            await home.refresh()
+            return home
         }
-        await home.refresh()
+    }
+
+    @Test func sortsPresetsByUseInEachRoom() async throws {
+        let launcher = Launcher()
+        let home = try await launcher.install(store, key: key)
         let bedroom = try #require(home.rooms.first), study = try #require(home.rooms.last)
         let usual = home.presets
         let neon = try #require(usual.first { $0.id == "neon" }), candle = try #require(usual.first { $0.id == "candle" })
 
+        home.apply(candle, in: bedroom)
+        launcher.wait(minutes: 2)  // just tried
         home.apply(neon, in: bedroom)
-        home.apply(neon, in: bedroom)  // shown already, so not counted
-        home.apply(candle, in: bedroom)
-        try await home.perform([RoomStep(roomID: bedroom.id, isOn: true, presetID: "neon")])  // as Siri does; also sorts
-        home.apply(candle, in: bedroom)
-        #expect(home.presets(for: bedroom).prefix(2) == [neon, candle])
-        home.apply(neon, in: bedroom)
-        home.apply(candle, in: bedroom)
-        home.apply(neon, in: bedroom)
-        home.apply(candle, in: bedroom)
-        #expect(home.presets(for: bedroom).prefix(2) == [neon, candle])  // doesn't move while in use
         await home.suspend()
-        #expect(home.presets(for: bedroom).prefix(2) == [candle, neon])  // both 4 times: usual order
-        #expect(home.presets(for: study) == usual)
+        #expect(home.presets(for: bedroom) == usual)
+        launcher.wait(minutes: 60)
 
-        let next = launch()
-        #expect(next.sortsPresets && next.presets(for: bedroom).prefix(2) == [candle, neon])
+        // The app was quit meanwhile, and the lamps don't even have to answer.
+        let next = launcher.launch(store)
+        #expect(next.sortsPresets && next.presets(for: bedroom).first == neon)
+        #expect(next.presets(for: study) == usual)
+
+        // As Siri does; also sorts.
+        launcher.wait(minutes: 24 * 60)
+        try await next.perform([RoomStep(roomID: bedroom.id, isOn: true, presetID: "candle")])
+        launcher.wait(minutes: 15)
+        await next.refresh()
+        #expect(next.presets(for: bedroom).first == neon)  // doesn't move while in use
+        await next.suspend()
+        #expect(next.presets(for: bedroom).first == candle)
+
         next.sortsPresets = false
         #expect(next.presets(for: bedroom) == usual)
-        #expect(!launch().sortsPresets)
+        #expect(!launcher.launch(store).sortsPresets)
         next.sortsPresets = true
         next.delete(neon)
-        #expect(launch().presets(for: bedroom).first == candle)
+        #expect(launcher.launch(store).presets(for: bedroom).first == candle)
+    }
+
+    @Test func countsAPresetThatComesBackWhenTurningOn() async throws {
+        let launcher = Launcher()
+        let home = try await launcher.install(store, key: key)
+        let bedroom = try #require(home.rooms.first)
+        let neon = try #require(home.presets.first { $0.id == "neon" })
+        home.apply(neon, in: bedroom)
+        #expect(home.shownPresets == ["Bedroom": "neon"])
+        bedroom.setPower(false)
+        home.lampsChanged()  // as the screen does
+        #expect(home.shownPresets.isEmpty)
+        launcher.wait(minutes: 60)
+        await home.suspend()
+        #expect(home.presets(for: bedroom).first != neon)
+
+        try await home.perform([RoomStep(roomID: bedroom.id, isOn: true)])
+        launcher.wait(minutes: 60)
+        try await home.perform([RoomStep(roomID: bedroom.id, isOn: false)])
+        #expect(home.presets(for: bedroom).first == neon)
+    }
+
+    @Test func aLampThatStopsAnsweringKeepsItsPreset() async throws {
+        let launcher = Launcher()
+        let home = try await launcher.install(store, key: key)
+        let bedroom = try #require(home.rooms.first)
+        let neon = try #require(home.presets.first { $0.id == "neon" })
+        home.apply(neon, in: bedroom)
+        await bedroom.entries[0].model.finishSending()
+        launcher.wait(minutes: 5)
+        await launcher.network.remove("10.0.0.1")
+        await home.refresh()
+        #expect(bedroom.reachable.isEmpty)
+        launcher.wait(minutes: 5)
+        await home.suspend()
+        #expect(home.presets(for: bedroom).first == neon)
+    }
+
+    @Test func aPresetThatNeverReachedTheLampDoesNotCount() async throws {
+        let launcher = Launcher()
+        let home = try await launcher.install(store, key: key)
+        let bedroom = try #require(home.rooms.first)
+        let usual = home.presets
+        await launcher.network.remove("10.0.0.1")
+        home.apply(try #require(usual.first { $0.id == "neon" }), in: bedroom)
+        await bedroom.entries[0].model.finishSending()
+        home.lampsChanged()  // as the screen does
+        launcher.wait(minutes: 60)
+        await home.suspend()
+        #expect(home.presets(for: bedroom) == usual)
+    }
+
+    /// The lamp answers, but the command's change fails.
+    @Test func aCommandThatFailsDoesNotCount() async throws {
+        let launcher = Launcher()
+        let home = try await launcher.install(store, key: key)
+        let bedroom = try #require(home.rooms.first)
+        let usual = home.presets
+        await launcher.network.lamp(at: "10.0.0.1")?.failChanges()
+        _ = try? await home.perform([RoomStep(roomID: bedroom.id, isOn: true, presetID: "neon")])
+        launcher.wait(minutes: 60)
+        await home.suspend()
+        #expect(home.presets(for: bedroom) == usual)
+    }
+
+    @Test func takesOverTheTapsOfEarlierVersionsOnce() throws {
+        let defaults = try #require(store.defaults)
+        defaults.set(try JSONEncoder().encode(["A": ["neon": 4, "candle": 2]]), forKey: "presetUses")
+        let now = Date()
+        let history = store.loadPresetHistory(now: now)
+        #expect(history.points(of: "neon", in: "A", at: now) > history.points(of: "candle", in: "A", at: now))
+        #expect(defaults.data(forKey: "presetUses") == nil)
+        #expect(store.loadPresetHistory(now: now.addingTimeInterval(1000)) == history)
     }
 
     @Test func savesPresets() {
