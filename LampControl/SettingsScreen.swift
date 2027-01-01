@@ -38,7 +38,7 @@ struct SettingsScreen: View {
                 } header: {
                     Text("Presets")
                 } footer: {
-                    Text("Every room starts with the presets you use most in it. The order changes only after you leave the app.")
+                    Text("Every room starts with the presets you leave on most often. Recent days count more. The order changes only after you leave the app.")
                 }
                 Section {
                     ForEach(home.commands) { command in

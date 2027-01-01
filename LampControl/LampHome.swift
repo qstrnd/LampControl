@@ -45,11 +45,11 @@ final class LampHome {
     private(set) var entries: [Entry] = []
     /// Shared by all rooms.
     private(set) var presets: [Preset] = []
-    /// Whether every room shows the presets used most in it first.
+    /// Whether every room shows the presets used most in it lately first.
     var sortsPresets = true {
         didSet {
             store.saveSortsPresets(sortsPresets)
-            sortedUses = presetUses
+            sortPresets()
         }
     }
     /// In the user's order, including rooms without lamps.
@@ -71,30 +71,36 @@ final class LampHome {
     @ObservationIgnored private var isInUse = false
     @ObservationIgnored private var runningCommands = 0
     @ObservationIgnored private var runningRefreshes = 0
-    @ObservationIgnored private var presetUses: PresetUses = [:]
-    /// What the presets are sorted by. Follows `presetUses` only while the app is not on screen, so that
-    /// no preset moves away from under a finger.
-    private var sortedUses: PresetUses = [:]
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private var presetHistory: PresetHistory {
+        didSet { if presetHistory != oldValue { store.savePresetHistory(presetHistory) } }
+    }
+    /// What the presets are sorted by. Follows `presetHistory` only when the app leaves the screen or
+    /// returns to it, so that no preset moves away from under a finger.
+    private var sortedHistory: PresetHistory
     /// The lamps that were on when any was last on. `toggleAll` turns these on again.
     private var lastOn: Set<SavedLamp.ID> = []
 
     init(
         store: LampStore = LampStore(),
         finder: any LampFinding = NetworkFinder(),
-        makeClient: @escaping (String, LocalKey) -> any LampControlling = { LampClient(host: $0, localKey: $1) }
+        makeClient: @escaping (String, LocalKey) -> any LampControlling = { LampClient(host: $0, localKey: $1) },
+        now: @escaping () -> Date = Date.init
     ) {
         self.store = store
         self.finder = finder
+        self.now = now
         self.makeClient = makeClient
+        presetHistory = store.loadPresetHistory(now: now())
+        sortedHistory = PresetHistory()
         let states = store.loadStates()
         entries = store.loadLamps().map { Entry(lamp: $0, lastState: states[$0.id]) }
         presets = store.loadPresets()
-        presetUses = store.loadPresetUses()
-        sortedUses = presetUses
         sortsPresets = store.loadSortsPresets()
         savedRooms = store.loadRooms()
         commands = store.loadCommands()
         lastOn = store.loadLastOn()
+        sortPresets()
         addMissingRooms()
         entries.forEach(connect)
     }
@@ -134,8 +140,7 @@ final class LampHome {
     func delete(_ room: SavedRoom) {
         savedRooms.removeAll { $0.id == room.id }
         for entry in entries where entry.lamp.room == room.id { entry.lamp.room = "" }
-        presetUses[room.id] = nil
-        store.savePresetUses(presetUses)
+        presetHistory.remove(room: room.id)
         for index in commands.indices { commands[index].steps.removeAll { $0.roomID == room.id } }
         store.saveCommands(commands)
         save()
@@ -204,8 +209,8 @@ final class LampHome {
         return try await perform(in: targets.map(\.room)) {
             for (step, room) in targets {
                 let preset = presets.first { $0.id == step.presetID }
-                if step.isOn, let preset { countUse(of: preset, in: room) }
                 room.perform(step, preset: preset)
+                if step.isOn { notePresets(chosen: preset) }
             }
             return targets.flatMap(\.room.entries)
         }
@@ -265,8 +270,10 @@ final class LampHome {
         rememberLampsOn()
         let changed = change()
         rememberLampsOn()
+        notePresets()
         for lamp in changed { await lamp.model.finishSending() }
-        if entries.contains(where: \.model.isReachable) { showState(isOn) }  // a change may have failed
+        notePresets()  // a change may have failed
+        if entries.contains(where: \.model.isReachable) { showState(isOn) }
         guard changed.contains(where: \.model.isReachable) else {
             throw searchError == .localNetworkDenied ? CommandError.noLocalNetwork : .noAnswer
         }
@@ -312,10 +319,11 @@ final class LampHome {
         return last.isEmpty ? entries : last
     }
 
-    /// To be called after lamps were switched on the screen.
-    func lampsOnChanged() {
+    /// To be called after lamps were switched or got other colors on the screen.
+    func lampsChanged() {
         // While reading, lamps that were all turned off by another app seem to go off one after another.
         if runningRefreshes == 0 { rememberLampsOn() }
+        notePresets()
     }
 
     private func rememberLampsOn() {
@@ -338,24 +346,53 @@ final class LampHome {
 
     // MARK: - Presets
 
-    /// In the order to show them in this room. Those used equally often keep their usual order.
+    /// In the order to show them in this room. Those with equal points, such as none, keep their usual order.
     func presets(for room: LampRoom) -> [Preset] {
-        guard sortsPresets, let uses = sortedUses[room.id] else { return presets }
-        return presets.enumerated().sorted {
-            let first = uses[$0.element.id] ?? 0, second = uses[$1.element.id] ?? 0
-            return first == second ? $0.offset < $1.offset : first > second
-        }.map(\.element)
+        guard sortsPresets else { return presets }
+        let now = now()
+        let ranked = presets.enumerated().map {
+            (offset: $0.offset, preset: $0.element, points: sortedHistory.points(of: $0.element.id, in: room.id, at: now))
+        }
+        return ranked.sorted { $0.points == $1.points ? $0.offset < $1.offset : $0.points > $1.points }.map(\.preset)
     }
 
     func apply(_ preset: Preset, in room: LampRoom) {
-        countUse(of: preset, in: room)
         room.apply(preset)
+        notePresets(chosen: preset)
     }
 
-    private func countUse(of preset: Preset, in room: LampRoom) {
-        guard !room.reachable.isEmpty, !room.isShowing(preset) else { return }
-        presetUses[room.id, default: [:]][preset.id, default: 0] += 1
-        store.savePresetUses(presetUses)
+    /// The preset that each room is lit with, if any.
+    var shownPresets: [LampRoom.ID: Preset.ID] {
+        Dictionary(uniqueKeysWithValues: rooms.compactMap { room in shownPreset(in: room).map { (room.id, $0) } })
+    }
+
+    /// Of presets with the same colors, the one that was chosen, or else the one known to be shown before.
+    private func shownPreset(in room: LampRoom, chosen: Preset? = nil) -> Preset.ID? {
+        if let chosen, room.isLit(with: chosen) { return chosen.id }
+        let shown = presets.filter(room.isLit).map(\.id)
+        let noted = presetHistory.stays[room.id]?.preset
+        return shown.first { $0 == noted } ?? shown.first
+    }
+
+    /// Keeps track of what the rooms show, however it came on.
+    private func notePresets(chosen: Preset? = nil) {
+        // Until all lamps have been read, a room can seem to show something else. Called again after that.
+        guard runningRefreshes == 0 else { return }
+        var history = presetHistory
+        let now = now()
+        for room in rooms {
+            let shown = shownPreset(in: room, chosen: chosen)
+            // A lamp that stops answering doesn't end anything.
+            if shown == nil, let noted = history.stays[room.id]?.preset,
+               presets.contains(where: { $0.id == noted && room.wasLit(with: $0) }) { continue }
+            history.show(shown, in: room.id, at: now)
+        }
+        presetHistory = history
+    }
+
+    private func sortPresets() {
+        presetHistory.settle(at: now())
+        sortedHistory = presetHistory
     }
 
     func addPreset(named name: String, from room: LampRoom) {
@@ -377,8 +414,7 @@ final class LampHome {
     func delete(_ preset: Preset) {
         presets.removeAll { $0.id == preset.id }
         store.savePresets(presets)
-        for room in presetUses.keys { presetUses[room]?[preset.id] = nil }
-        store.savePresetUses(presetUses)
+        presetHistory.remove(preset: preset.id)
         for command in commands.indices {
             for step in commands[command].steps.indices where commands[command].steps[step].presetID == preset.id {
                 commands[command].steps[step].presetID = nil
@@ -398,6 +434,7 @@ final class LampHome {
     /// Keeps all lamps current while the app is in use. Searches once at the start if any is missing.
     func run(every interval: Duration = .seconds(10)) async {
         isInUse = true
+        sortPresets()
         store.renewKeys(for: entries.map(\.lamp))
         connectUnconfigured()
         await refresh()
@@ -415,7 +452,7 @@ final class LampHome {
         runningRefreshes += 1
         defer {
             runningRefreshes -= 1
-            lampsOnChanged()
+            lampsChanged()
             saveStates()
         }
         await withTaskGroup(of: Void.self) { group in
@@ -432,7 +469,7 @@ final class LampHome {
     }
 
     private func disconnect() async {
-        sortedUses = presetUses
+        sortPresets()
         for entry in entries { await entry.model.suspend() }
         saveStates()
     }

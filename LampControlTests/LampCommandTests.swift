@@ -105,7 +105,7 @@ struct LampCommandTests {
         await home.refresh()
         let left = try #require(home.entries.first { $0.lamp.name == "TV Left" })
         left.model.setPower(false)
-        home.lampsOnChanged()
+        home.lampsChanged()
         home.toggleAll()
         #expect(!home.isOn)
         home.toggleAll()

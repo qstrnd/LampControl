@@ -35,7 +35,8 @@ struct LampStore {
     private static let commandsKey = "commands"
     private static let lastOnKey = "lastOn"
     private static let statesKey = "lastStates"
-    private static let presetUsesKey = "presetUses"
+    private static let presetHistoryKey = "presetHistory"
+    private static let formerPresetUsesKey = "presetUses"
     private static let sortsPresetsKey = "sortsPresetsByUse"
     private static let keysRenewedKey = "keysReadableWhileLocked"
 
@@ -92,9 +93,16 @@ struct LampStore {
         defaults?.set(true, forKey: Self.gradientsAddedKey)
     }
 
-    /// How often each preset was used, by room.
-    func loadPresetUses() -> PresetUses { load(PresetUses.self, Self.presetUsesKey) ?? [:] }
-    func savePresetUses(_ uses: PresetUses) { save(uses, Self.presetUsesKey) }
+    /// Starts with the numbers of taps if only an earlier version has run.
+    func loadPresetHistory(now: Date) -> PresetHistory {
+        if let history = load(PresetHistory.self, Self.presetHistoryKey) { return history }
+        guard let uses = load([SavedRoom.ID: [Preset.ID: Int]].self, Self.formerPresetUsesKey) else { return PresetHistory() }
+        let history = PresetHistory(uses: uses, now: now)
+        savePresetHistory(history)
+        defaults?.removeObject(forKey: Self.formerPresetUsesKey)
+        return history
+    }
+    func savePresetHistory(_ history: PresetHistory) { save(history, Self.presetHistoryKey) }
 
     func loadSortsPresets() -> Bool { defaults?.object(forKey: Self.sortsPresetsKey) as? Bool ?? true }
     func saveSortsPresets(_ sorts: Bool) { defaults?.set(sorts, forKey: Self.sortsPresetsKey) }

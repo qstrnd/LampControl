@@ -5,8 +5,13 @@
 Lamps start in the room named in Smart Life ("Bedroom | Lamp Left"). Under **Settings** (the gear), rooms can be
 added, renamed, reordered and deleted, and lamps moved between them.
 
-Every room shows the presets used most in it first; Siri and commands count too. The order changes only while the app
-is not on screen. **Most Used First** in the settings turns this off.
+Every room shows the presets used most in it lately first. A preset earns a point for every day on which it stayed on for
+at least 10 minutes, whether it was tapped, set by Siri or a command, or still there when the lamps were turned on. Days
+start at 4 in the morning. Points are worth half after a week, so a new favorite soon replaces an old one.
+
+Nothing runs in the background for this: the app notes when a preset came on and looks at the time when it runs again.
+What other apps or a wall switch do to the lamps meanwhile, it can't know. The order changes only while the app is not on
+screen. **Most Used First** in the settings turns this off.
 
 ## Gradients
 

@@ -1,9 +1,6 @@
 import Foundation
 import TuyaLAN
 
-/// How often each preset was used, by room.
-typealias PresetUses = [SavedRoom.ID: [Preset.ID: Int]]
-
 /// A set of colors or gradients for the lamps of a room. Presets are shared by all rooms and leave brightness alone.
 struct Preset: Codable, Equatable, Identifiable, Sendable {
     struct Tint: Codable, Equatable, Sendable {

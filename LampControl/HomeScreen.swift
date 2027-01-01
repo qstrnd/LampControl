@@ -50,7 +50,8 @@ struct HomeScreen: View {
         .sheet(isPresented: $isAdding) { AddLampsScreen(home: home) }
         .sheet(isPresented: $isShowingSettings) { SettingsScreen(home: home) }
         .onChange(of: home.spokenNames, initial: true) { LampShortcuts.updateAppShortcutParameters() }
-        .onChange(of: home.lampsOn) { home.lampsOnChanged() }
+        .onChange(of: home.lampsOn) { home.lampsChanged() }
+        .onChange(of: home.shownPresets) { home.lampsChanged() }
         .task(id: scenePhase == .background) {
             if scenePhase == .background {
                 await home.suspend()
